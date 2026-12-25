@@ -9,6 +9,7 @@
   const PUBLIC_APP_URL = 'https://peterkuo.github.io/film-carousel/';
   const MAX_UPLOAD_DIM = 2200;
   const MAX_UPLOAD_PIXELS = 4800000;
+  const MAX_BATCH_PHOTOS = 12;
 
   const SAMPLES_META = [
     {
@@ -18,7 +19,8 @@
       aperture: 'f/2.0',
       shutter: '1/500s',
       iso: 'ISO 400',
-      location: 'KYOTO, JAPAN'
+      location: 'KYOTO, JAPAN',
+      date: "'25 11 08"
     },
     {
       id: 'bluehour',
@@ -27,7 +29,8 @@
       aperture: 'f/1.7',
       shutter: '1/125s',
       iso: 'ISO 800',
-      location: 'KAMAKURA, JAPAN'
+      location: 'KAMAKURA, JAPAN',
+      date: "'26 03 14"
     },
     {
       id: 'cafe',
@@ -36,7 +39,8 @@
       aperture: 'f/2.8',
       shutter: '1/250s',
       iso: 'ISO 200',
-      location: 'TAIPEI, TAIWAN'
+      location: 'TAIPEI, TAIWAN',
+      date: "'26 09 22"
     }
   ];
 
@@ -45,12 +49,23 @@
     exifRatio: 'auto',
     carouselPages: 3,
     carouselBg: 'bleed',
+    brandAccent: 'leica',
+    filmGrain: 0,
+    filmVignette: 0,
     showExif: true,
-    showRedDot: true,
     showLocation: true,
+    showDateStamp: false,
     showArchiveMark: true,
     showGuides: true
   };
+
+  const VALID_ACCENTS = ['none', 'leica', 'hasselblad', 'fujifilm'];
+
+  function clampInt(val, min, max, fallback) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.round(Math.max(min, Math.min(max, n)));
+  }
 
   function safeStorageGet(key) {
     try { return localStorage.getItem(key); } catch { return null; }
@@ -67,14 +82,21 @@
     if (!raw) return { ...DEFAULT_PREFS };
     try {
       const parsed = JSON.parse(raw);
+      let accent = VALID_ACCENTS.includes(parsed.brandAccent) ? parsed.brandAccent : null;
+      if (!accent) {
+        accent = parsed.showRedDot === false ? 'none' : 'leica';
+      }
       return {
         frameStyle: ['leica', 'polaroid', 'dark', 'glass'].includes(parsed.frameStyle) ? parsed.frameStyle : 'leica',
         exifRatio: ['auto', '4:5', '1:1'].includes(parsed.exifRatio) ? parsed.exifRatio : 'auto',
         carouselPages: parsed.carouselPages === 2 ? 2 : 3,
         carouselBg: ['bleed', 'paper', 'dark'].includes(parsed.carouselBg) ? parsed.carouselBg : 'bleed',
+        brandAccent: accent,
+        filmGrain: clampInt(parsed.filmGrain, 0, 100, 0),
+        filmVignette: clampInt(parsed.filmVignette, 0, 100, 0),
         showExif: typeof parsed.showExif === 'boolean' ? parsed.showExif : true,
-        showRedDot: typeof parsed.showRedDot === 'boolean' ? parsed.showRedDot : true,
         showLocation: typeof parsed.showLocation === 'boolean' ? parsed.showLocation : true,
+        showDateStamp: typeof parsed.showDateStamp === 'boolean' ? parsed.showDateStamp : false,
         showArchiveMark: typeof parsed.showArchiveMark === 'boolean' ? parsed.showArchiveMark : true,
         showGuides: typeof parsed.showGuides === 'boolean' ? parsed.showGuides : true
       };
@@ -89,9 +111,12 @@
       exifRatio: state.exifRatio,
       carouselPages: state.carouselPages,
       carouselBg: state.carouselBg,
+      brandAccent: state.brandAccent,
+      filmGrain: state.filmGrain,
+      filmVignette: state.filmVignette,
       showExif: state.showExif,
-      showRedDot: state.showRedDot,
       showLocation: state.showLocation,
+      showDateStamp: state.showDateStamp,
       showArchiveMark: state.showArchiveMark,
       showGuides: state.showGuides
     }));
@@ -106,18 +131,20 @@
     mode: 'exif',
     carouselSubView: 'crop',
     sampleIndex: 0,
-    hasCustomPhoto: false,
     exifReadFromFile: false,
     frameStyle: prefs.frameStyle,
     exifRatio: prefs.exifRatio,
     carouselPages: prefs.carouselPages,
     carouselBg: prefs.carouselBg,
+    brandAccent: prefs.brandAccent,
+    filmGrain: prefs.filmGrain,
+    filmVignette: prefs.filmVignette,
     panX: 0,
     zoom: 100,
     exif: { ...SAMPLES_META[0] },
     showExif: prefs.showExif,
-    showRedDot: prefs.showRedDot,
     showLocation: prefs.showLocation,
+    showDateStamp: prefs.showDateStamp,
     showArchiveMark: prefs.showArchiveMark,
     showGuides: prefs.showGuides,
     igCurrentSlide: 0,
@@ -129,9 +156,11 @@
   delete state.exif.id;
 
   const sampleSources = [];
+  const customPhotos = [];
   let currentImage = null;
   let lastCarouselCleanCanvas = null;
   let sliceDebounceTimer = null;
+  let grainPatternCanvas = null;
 
   /* ========================
      PURE-FRONTEND JPEG EXIF PARSER
@@ -176,6 +205,25 @@
     if (!val || !Number.isFinite(val) || val <= 0) return '';
     const rounded = Math.round(val * 10) / 10;
     return 'f/' + (rounded % 1 === 0 ? rounded.toFixed(1) : rounded.toString());
+  }
+
+  function formatExifDate(str) {
+    if (typeof str !== 'string') return '';
+    const m = str.trim().match(/^(\d{4})[:\-/](\d{2})[:\-/](\d{2})/);
+    if (!m) return '';
+    const yy = m[1].slice(2);
+    const mm = Number(m[2]);
+    const dd = Number(m[3]);
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return '';
+    return `'${yy} ${m[2]} ${m[3]}`;
+  }
+
+  function todayFilmDate() {
+    const d = new Date();
+    const yy = String(d.getFullYear()).slice(2);
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `'${yy} ${mm} ${dd}`;
   }
 
   function parseIfd(view, tiffStart, ifdOffset, le) {
@@ -245,9 +293,12 @@
           const shutter = formatExposureTime(exifIfd[0x829A]);
           const isoNum = exifIfd[0x8827] || exifIfd[0x8832];
           const iso = typeof isoNum === 'number' && isoNum > 0 ? `ISO ${isoNum}` : '';
+          const date = formatExifDate(exifIfd[0x9003] || exifIfd[0x9004] || ifd0[0x0132]);
 
-          if (!camera && !focal && !aperture && !shutter && !iso) return null;
-          return { camera, focal, aperture, shutter, iso };
+          if (!camera && !focal && !aperture && !shutter && !iso && !date) return null;
+          const result = { camera, focal, aperture, shutter, iso };
+          if (date) result.date = date;
+          return result;
         }
       }
       offset += 2 + segLen;
@@ -294,11 +345,7 @@
     autoOpt.value = 'auto';
     langSelect.appendChild(autoOpt);
 
-    const choices = ['en', 'zh-TW'];
-    if (!choices.includes(state.lang) && Object.hasOwn(messages, state.lang)) {
-      choices.push(state.lang);
-    }
-    for (const code of choices) {
+    for (const code of Object.keys(messages)) {
       const opt = document.createElement('option');
       opt.value = code;
       opt.textContent = messages[code].name;
@@ -363,6 +410,7 @@
 
     setBoldParagraph('helpIntro', t.helpIntroHead, t.helpIntroBody);
     setBoldParagraph('helpExif', t.helpExifHead, t.helpExifBody);
+    setBoldParagraph('helpBatch', t.helpBatchHead, t.helpBatchBody);
     setBoldParagraph('helpCarousel', t.helpCarouselHead, t.helpCarouselBody);
     setBoldParagraph('helpPrivacy', t.helpPrivacyHead, t.helpPrivacyBody);
 
@@ -371,6 +419,10 @@
     document.getElementById('exportMeta').textContent = t.exportMeta;
     document.getElementById('igCaptionText').textContent = t.igCaption;
     document.getElementById('btnUpload').setAttribute('aria-label', t.uploadBtn);
+    document.getElementById('statusModeLabel').textContent = state.mode === 'exif'
+      ? t.statusExifMode
+      : t.statusCarouselMode.replace('{n}', String(state.carouselPages));
+    updateBatchUi();
 
     renderSampleThumbs();
     if (state.mode === 'carousel' && state.sliceDataUrls.length) {
@@ -811,9 +863,137 @@
   }
 
   /* ========================
+     FILM TEXTURE, DATE STAMP & SIGNATURE ACCENT
+  ======================== */
+  function getGrainPatternCanvas() {
+    if (grainPatternCanvas) return grainPatternCanvas;
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const gctx = c.getContext('2d');
+    const imgData = gctx.createImageData(size, size);
+    const d = imgData.data;
+    let seed = 42071;
+    for (let i = 0; i < d.length; i += 4) {
+      seed = (seed * 16807) % 2147483647;
+      const v = seed & 255;
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+      d[i + 3] = 255;
+    }
+    gctx.putImageData(imgData, 0, 0);
+    grainPatternCanvas = c;
+    return c;
+  }
+
+  function applyFilmTexture(ctx, x, y, w, h) {
+    if (state.filmGrain > 0) {
+      const pattern = ctx.createPattern(getGrainPatternCanvas(), 'repeat');
+      if (pattern) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.globalCompositeOperation = 'overlay';
+        ctx.globalAlpha = (state.filmGrain / 100) * 0.42;
+        ctx.fillStyle = pattern;
+        ctx.fillRect(x, y, w, h);
+        ctx.restore();
+      }
+    }
+    if (state.filmVignette > 0) {
+      const strength = (state.filmVignette / 100) * 0.72;
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      const innerR = Math.min(w, h) * 0.32;
+      const outerR = Math.hypot(w, h) * 0.56;
+      const grad = ctx.createRadialGradient(cx, cy, innerR, cx, cy, outerR);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(0.65, `rgba(0,0,0,${(strength * 0.38).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(0,0,0,${strength.toFixed(3)})`);
+      ctx.save();
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+  }
+
+  function drawDateStamp(ctx, x, y, w, h, dateText) {
+    const label = (dateText || '').trim();
+    if (!state.showDateStamp || !label) return;
+    const fontSize = Math.max(22, Math.round(Math.min(w, h) * 0.036));
+    const marginX = Math.round(fontSize * 1.15);
+    const marginY = Math.round(fontSize * 0.95);
+    ctx.save();
+    ctx.font = `700 ${fontSize}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.shadowColor = 'rgba(255, 78, 16, 0.92)';
+    ctx.shadowBlur = Math.round(fontSize * 0.42);
+    ctx.fillStyle = '#FF6B1A';
+    ctx.fillText(label, x + w - marginX, y + h - marginY);
+    ctx.shadowBlur = Math.round(fontSize * 0.14);
+    ctx.fillStyle = '#FFC694';
+    ctx.fillText(label, x + w - marginX, y + h - marginY);
+    ctx.restore();
+  }
+
+  function drawBrandAccent(ctx, accent, x, y, variant) {
+    if (accent === 'none') return 0;
+    ctx.save();
+    if (variant === 'centered') {
+      if (accent === 'leica') {
+        ctx.fillStyle = '#E63946';
+        ctx.beginPath();
+        ctx.arc(x, y, 7, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (accent === 'hasselblad') {
+        drawRoundedRect(ctx, x - 24, y - 3, 48, 6, 3);
+        ctx.fillStyle = '#FF6A00';
+        ctx.fill();
+      } else if (accent === 'fujifilm') {
+        ctx.fillStyle = '#00A859';
+        ctx.fillRect(x - 24, y - 3.5, 36, 7);
+        ctx.fillStyle = '#E60012';
+        ctx.fillRect(x + 12, y - 3.5, 12, 7);
+      }
+      ctx.restore();
+      return 0;
+    }
+
+    if (accent === 'leica') {
+      ctx.fillStyle = '#E63946';
+      ctx.beginPath();
+      ctx.arc(x + 10, y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return 34;
+    }
+    if (accent === 'hasselblad') {
+      drawRoundedRect(ctx, x + 2, y - 19, 8, 38, 3);
+      ctx.fillStyle = '#FF6A00';
+      ctx.fill();
+      ctx.restore();
+      return 26;
+    }
+    if (accent === 'fujifilm') {
+      ctx.fillStyle = '#00A859';
+      ctx.fillRect(x + 1, y - 18, 9, 26);
+      ctx.fillStyle = '#E60012';
+      ctx.fillRect(x + 1, y + 8, 9, 10);
+      ctx.restore();
+      return 26;
+    }
+    ctx.restore();
+    return 0;
+  }
+
+  /* ========================
      EXIF SINGLE FRAME RENDERER
   ======================== */
-  function renderExifFrame(targetCanvas, img) {
+  function renderExifFrame(targetCanvas, img, exifData = state.exif, updateStatus = true) {
     const iw = img.width || img.naturalWidth;
     const ih = img.height || img.naturalHeight;
     const style = state.frameStyle;
@@ -876,6 +1056,8 @@
       drawRoundedRect(ctx, px, py, photoW, photoH, 22);
       ctx.clip();
       drawImageCover(ctx, img, px, py, photoW, photoH);
+      applyFilmTexture(ctx, px, py, photoW, photoH);
+      drawDateStamp(ctx, px, py, photoW, photoH, exifData.date);
       ctx.restore();
 
       ctx.save();
@@ -895,6 +1077,8 @@
         ctx.restore();
       }
       drawImageCover(ctx, img, px, py, photoW, photoH);
+      applyFilmTexture(ctx, px, py, photoW, photoH);
+      drawDateStamp(ctx, px, py, photoW, photoH, exifData.date);
 
       if (style === 'dark') {
         ctx.strokeStyle = 'rgba(255,255,255,0.14)';
@@ -908,26 +1092,21 @@
       const textMain = isDarkBg ? '#F4F4F5' : '#18181B';
       const textSub = isDarkBg ? 'rgba(244,244,245,0.68)' : '#63636B';
       const barCenterY = py + photoH + padBottom * 0.52;
-      const techStr = [state.exif.focal, state.exif.aperture, state.exif.shutter, state.exif.iso]
+      const techStr = [exifData.focal, exifData.aperture, exifData.shutter, exifData.iso]
         .filter(Boolean).join('  ·  ');
 
       if (style === 'polaroid') {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        if (state.showRedDot) {
-          ctx.fillStyle = '#E63946';
-          ctx.beginPath();
-          ctx.arc(cw / 2, barCenterY - 62, 7, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        drawBrandAccent(ctx, state.brandAccent, cw / 2, barCenterY - 62, 'centered');
         ctx.fillStyle = textMain;
         ctx.font = '700 38px system-ui, -apple-system, sans-serif';
-        ctx.fillText(state.exif.camera || 'FILM CAMERA', cw / 2, barCenterY - 14);
+        ctx.fillText(exifData.camera || 'FILM CAMERA', cw / 2, barCenterY - 14);
 
         ctx.fillStyle = textSub;
         ctx.font = '500 26px ui-monospace, SFMono-Regular, Menlo, monospace';
-        const subLine = state.showLocation && state.exif.location
-          ? `${techStr}   |   ${state.exif.location}`
+        const subLine = state.showLocation && exifData.location
+          ? `${techStr}   |   ${exifData.location}`
           : techStr;
         ctx.fillText(subLine, cw / 2, barCenterY + 34);
 
@@ -953,26 +1132,20 @@
 
         const yAnchor = style === 'glass' ? py + photoH + 109 : barCenterY;
         let camX = leftX + (style === 'glass' ? 28 : 0);
-        const hasLoc = state.showLocation && state.exif.location;
+        const hasLoc = state.showLocation && exifData.location;
 
-        if (state.showRedDot) {
-          ctx.fillStyle = '#E63946';
-          ctx.beginPath();
-          ctx.arc(camX + 10, yAnchor - (hasLoc ? 14 : 0), 10, 0, Math.PI * 2);
-          ctx.fill();
-          camX += 34;
-        }
+        camX += drawBrandAccent(ctx, state.brandAccent, camX, yAnchor - (hasLoc ? 10 : 0), 'left');
 
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = textMain;
         ctx.font = '700 34px system-ui, -apple-system, sans-serif';
-        ctx.fillText(state.exif.camera || 'CAMERA', camX, yAnchor - (hasLoc ? 14 : 0));
+        ctx.fillText(exifData.camera || 'CAMERA', camX, yAnchor - (hasLoc ? 14 : 0));
 
         if (hasLoc) {
           ctx.fillStyle = textSub;
           ctx.font = '500 22px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillText(state.exif.location, camX, yAnchor + 24);
+          ctx.fillText(exifData.location, camX, yAnchor + 24);
         }
 
         const rx = rightX - (style === 'glass' ? 28 : 0);
@@ -989,7 +1162,9 @@
       }
     }
 
-    document.getElementById('statusResLabel').textContent = `${cw} × ${ch} px`;
+    if (updateStatus) {
+      document.getElementById('statusResLabel').textContent = `${cw} × ${ch} px`;
+    }
   }
 
   /* ========================
@@ -1040,6 +1215,8 @@
     ctx.rect(areaX, areaY, areaW, areaH);
     ctx.clip();
     ctx.drawImage(img, dx, dy, drawW, drawH);
+    applyFilmTexture(ctx, areaX, areaY, areaW, areaH);
+    drawDateStamp(ctx, areaX, areaY, areaW, areaH, state.exif.date);
     ctx.restore();
 
     if (state.showExif) {
@@ -1057,13 +1234,7 @@
       const subCol = isPaper ? '#63636B' : 'rgba(244,244,245,0.72)';
       let lx = 76;
 
-      if (state.showRedDot) {
-        ctx.fillStyle = '#E63946';
-        ctx.beginPath();
-        ctx.arc(lx + 10, barY, 10, 0, Math.PI * 2);
-        ctx.fill();
-        lx += 34;
-      }
+      lx += drawBrandAccent(ctx, state.brandAccent, lx, barY, 'left');
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -1226,11 +1397,12 @@
   ======================== */
   function render(immediateSlices = false) {
     if (!currentImage) return;
+    const t = uiText(state.lang);
 
     if (state.mode === 'exif') {
-      renderExifFrame(mainCanvas, currentImage);
+      renderExifFrame(mainCanvas, currentImage, state.exif, true);
       mainCanvas.classList.remove('pannable');
-      document.getElementById('statusModeLabel').textContent = 'EXIF Archival Frame';
+      document.getElementById('statusModeLabel').textContent = t.statusExifMode;
     } else {
       lastCarouselCleanCanvas = buildCarouselCleanCanvas(state.carouselPages, currentImage);
       mainCanvas.width = lastCarouselCleanCanvas.width;
@@ -1240,7 +1412,8 @@
         drawCarouselGuides(mainCtx, state.carouselPages, lastCarouselCleanCanvas.height);
       }
       mainCanvas.classList.add('pannable');
-      document.getElementById('statusModeLabel').textContent = `IG 4:5 × ${state.carouselPages} Seamless`;
+      document.getElementById('statusModeLabel').textContent =
+        t.statusCarouselMode.replace('{n}', String(state.carouselPages));
       document.getElementById('statusResLabel').textContent = `${state.carouselPages * 1080} × 1350 px`;
 
       if (immediateSlices || state.carouselSubView === 'ig') {
@@ -1255,6 +1428,23 @@
   /* ========================
      SAMPLE ROLL & UI SYNC
   ======================== */
+  function allSourcesCount() {
+    return sampleSources.length + customPhotos.length;
+  }
+
+  function updateBatchUi() {
+    const t = uiText(state.lang);
+    const count = customPhotos.length;
+    const clearBtn = document.getElementById('btnClearUploads');
+    if (clearBtn) clearBtn.classList.toggle('hidden', count === 0);
+    const batchBtn = document.getElementById('btnBatchExport');
+    const batchText = document.getElementById('batchExportText');
+    if (batchBtn && batchText) {
+      batchBtn.classList.toggle('hidden', !(state.mode === 'exif' && count >= 2));
+      batchText.textContent = t.batchExport.replace('{n}', String(count));
+    }
+  }
+
   function initSamples() {
     sampleSources.push(generateKyotoPhoto(), generateBlueHourPhoto(), generateCafePhoto());
     selectSample(0, true);
@@ -1263,58 +1453,81 @@
   function renderSampleThumbs() {
     const t = uiText(state.lang);
     sampleGrid.replaceChildren();
-    sampleSources.forEach((src, idx) => {
+    const entries = [
+      ...sampleSources.map((src, i) => ({ canvas: src, label: t.samples[i] })),
+      ...customPhotos.map((item, i) => ({ canvas: item.canvas, label: customPhotos.length > 1 ? `${t.myPhoto} ${i + 1}` : t.myPhoto }))
+    ];
+    entries.forEach((entry, idx) => {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'sample-item' + (idx === state.sampleIndex ? ' active' : '');
       item.setAttribute('aria-pressed', idx === state.sampleIndex ? 'true' : 'false');
       const img = document.createElement('img');
-      img.setAttribute('src', src.toDataURL('image/jpeg', 0.72));
-      const labelText = idx < 3 ? t.samples[idx] : t.myPhoto;
-      img.alt = labelText;
+      img.setAttribute('src', entry.canvas.toDataURL('image/jpeg', 0.72));
+      img.alt = entry.label;
       const lbl = document.createElement('div');
       lbl.className = 'sample-label';
-      lbl.textContent = labelText;
+      lbl.textContent = entry.label;
       item.append(img, lbl);
       item.addEventListener('click', () => selectSample(idx, false));
       sampleGrid.appendChild(item);
     });
+    updateBatchUi();
   }
 
   function selectSample(idx, skipThumbRebuild) {
-    state.sampleIndex = idx;
-    currentImage = sampleSources[idx];
-    if (idx < SAMPLES_META.length) {
-      const m = SAMPLES_META[idx];
+    const total = allSourcesCount();
+    const clamped = Math.max(0, Math.min(total - 1, idx));
+    state.sampleIndex = clamped;
+    if (clamped < sampleSources.length) {
+      currentImage = sampleSources[clamped];
+      const m = SAMPLES_META[clamped];
       state.exif = {
         camera: m.camera,
         focal: m.focal,
         aperture: m.aperture,
         shutter: m.shutter,
         iso: m.iso,
-        location: m.location
+        location: m.location,
+        date: m.date
       };
       state.exifReadFromFile = false;
-      syncExifInputs();
+    } else {
+      const photo = customPhotos[clamped - sampleSources.length];
+      currentImage = photo.canvas;
+      state.exif = { ...photo.exif };
+      state.exifReadFromFile = photo.exifReadFromFile;
     }
-    document.getElementById('exifSourceBadge').classList.toggle('hidden', !state.exifReadFromFile || idx < 3);
+    syncExifInputs();
+    document.getElementById('exifSourceBadge').classList.toggle('hidden', !state.exifReadFromFile || clamped < sampleSources.length);
     resetComposition(true);
     if (!skipThumbRebuild) {
       document.querySelectorAll('.sample-item').forEach((el, i) => {
-        el.classList.toggle('active', i === idx);
-        el.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+        el.classList.toggle('active', i === clamped);
+        el.setAttribute('aria-pressed', i === clamped ? 'true' : 'false');
       });
     }
+    updateBatchUi();
     render(true);
   }
 
   function syncExifInputs() {
-    document.getElementById('inCamera').value = state.exif.camera;
-    document.getElementById('inFocal').value = state.exif.focal;
-    document.getElementById('inAperture').value = state.exif.aperture;
-    document.getElementById('inShutter').value = state.exif.shutter;
-    document.getElementById('inIso').value = state.exif.iso;
-    document.getElementById('inLocation').value = state.exif.location;
+    document.getElementById('inCamera').value = state.exif.camera || '';
+    document.getElementById('inFocal').value = state.exif.focal || '';
+    document.getElementById('inAperture').value = state.exif.aperture || '';
+    document.getElementById('inShutter').value = state.exif.shutter || '';
+    document.getElementById('inIso').value = state.exif.iso || '';
+    document.getElementById('inLocation').value = state.exif.location || '';
+    document.getElementById('inDate').value = state.exif.date || '';
+  }
+
+  function updateLookSummary() {
+    const el = document.getElementById('lookSummary');
+    if (el) el.textContent = `${state.filmGrain}% · ${state.filmVignette}%`;
+    document.getElementById('grainVal').textContent = `${state.filmGrain}%`;
+    document.getElementById('vignetteVal').textContent = `${state.filmVignette}%`;
+    document.getElementById('sliderGrain').value = String(state.filmGrain);
+    document.getElementById('sliderVignette').value = String(state.filmVignette);
   }
 
   function syncControlsFromPrefs() {
@@ -1338,11 +1551,17 @@
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    document.querySelectorAll('#accentRow .accent-opt').forEach(b => {
+      const active = b.dataset.accent === state.brandAccent;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
     document.getElementById('chkShowExif').checked = state.showExif;
-    document.getElementById('chkShowRedDot').checked = state.showRedDot;
     document.getElementById('chkShowLocation').checked = state.showLocation;
+    document.getElementById('chkShowDate').checked = state.showDateStamp;
     document.getElementById('chkShowArchive').checked = state.showArchiveMark;
     document.getElementById('chkShowGuides').checked = state.showGuides;
+    updateLookSummary();
   }
 
   function resetComposition(silent) {
@@ -1384,6 +1603,7 @@
 
     document.getElementById('exportBtnText').textContent =
       isCarousel ? uiText(state.lang).exportCarousel : uiText(state.lang).exportExif;
+    updateBatchUi();
     render(true);
   }
 
@@ -1440,13 +1660,7 @@
     });
   }
 
-  async function handleFile(file) {
-    const t = uiText(state.lang);
-    if (!file || !file.type.startsWith('image/')) {
-      showToast(t.toastInvalidFile);
-      return;
-    }
-
+  async function decodeSinglePhoto(file) {
     let parsedExif = null;
     try {
       const headSlice = file.slice(0, Math.min(file.size, 262144));
@@ -1456,35 +1670,81 @@
       parsedExif = null;
     }
 
-    try {
-      const drawable = await loadDrawable(file);
-      const canvas = downscaleToCanvas(drawable);
-      if (typeof drawable.close === 'function') drawable.close();
+    const drawable = await loadDrawable(file);
+    const canvas = downscaleToCanvas(drawable);
+    if (typeof drawable.close === 'function') drawable.close();
 
-      if (sampleSources.length > 3) sampleSources[3] = canvas;
-      else sampleSources.push(canvas);
-      state.hasCustomPhoto = true;
-
-      if (parsedExif) {
-        state.exif = {
-          camera: parsedExif.camera || state.exif.camera,
+    const exif = parsedExif
+      ? {
+          camera: parsedExif.camera || '',
           focal: parsedExif.focal || '',
           aperture: parsedExif.aperture || '',
           shutter: parsedExif.shutter || '',
           iso: parsedExif.iso || '',
-          location: ''
+          location: '',
+          date: parsedExif.date || todayFilmDate()
+        }
+      : {
+          camera: state.exif.camera || 'FILM CAMERA',
+          focal: state.exif.focal || '',
+          aperture: state.exif.aperture || '',
+          shutter: state.exif.shutter || '',
+          iso: state.exif.iso || '',
+          location: '',
+          date: todayFilmDate()
         };
-        state.exifReadFromFile = true;
-        syncExifInputs();
-      } else {
-        state.exifReadFromFile = false;
-      }
 
-      renderSampleThumbs();
-      selectSample(3, false);
-      showToast(parsedExif ? t.toastUploadedExif : t.toastUploaded);
-    } catch {
+    return { canvas, exif, exifReadFromFile: Boolean(parsedExif) };
+  }
+
+  async function handleFiles(fileList) {
+    const t = uiText(state.lang);
+    const incoming = [...(fileList || [])].filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!incoming.length) {
       showToast(t.toastInvalidFile);
+      return;
+    }
+
+    const isBatch = incoming.length > 1;
+    let limited = false;
+    let toProcess = incoming;
+    if (toProcess.length > MAX_BATCH_PHOTOS) {
+      toProcess = toProcess.slice(0, MAX_BATCH_PHOTOS);
+      limited = true;
+    }
+
+    const loaded = [];
+    for (const file of toProcess) {
+      try {
+        loaded.push(await decodeSinglePhoto(file));
+      } catch {
+        /* skip unreadable file */
+      }
+    }
+    if (!loaded.length) {
+      showToast(t.toastInvalidFile);
+      return;
+    }
+
+    if (isBatch) {
+      customPhotos.length = 0;
+      for (const item of loaded) customPhotos.push(item);
+      renderSampleThumbs();
+      selectSample(sampleSources.length, false);
+      showToast(
+        (limited ? t.toastBatchLimit : t.toastBatchLoaded).replace('{n}', String(loaded.length))
+      );
+    } else {
+      const single = loaded[0];
+      if (customPhotos.length >= MAX_BATCH_PHOTOS) {
+        customPhotos[customPhotos.length - 1] = single;
+      } else {
+        customPhotos.push(single);
+      }
+      const targetIdx = sampleSources.length + customPhotos.length - 1;
+      renderSampleThumbs();
+      selectSample(targetIdx, false);
+      showToast(single.exifReadFromFile ? t.toastUploadedExif : t.toastUploaded);
     }
   }
 
@@ -1582,8 +1842,15 @@
 
   document.getElementById('btnUpload').addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', e => {
-    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    if (e.target.files && e.target.files.length) handleFiles(e.target.files);
     e.target.value = '';
+  });
+
+  document.getElementById('btnClearUploads').addEventListener('click', () => {
+    customPhotos.length = 0;
+    renderSampleThumbs();
+    selectSample(0, false);
+    showToast(uiText(state.lang).toastClearedUploads);
   });
 
   ['dragenter', 'dragover'].forEach(ev => {
@@ -1601,8 +1868,8 @@
     });
   });
   dropZone.addEventListener('drop', e => {
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      handleFiles(e.dataTransfer.files);
     }
   });
 
@@ -1610,15 +1877,14 @@
     if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     const items = e.clipboardData && e.clipboardData.items;
     if (!items) return;
+    const pastedFiles = [];
     for (const item of items) {
       if (item.type && item.type.startsWith('image/')) {
         const file = item.getAsFile();
-        if (file) {
-          handleFile(file);
-          break;
-        }
+        if (file) pastedFiles.push(file);
       }
     }
+    if (pastedFiles.length) handleFiles(pastedFiles);
   });
 
   document.querySelectorAll('#frameGrid .frame-option').forEach(btn => {
@@ -1673,6 +1939,43 @@
     });
   });
 
+  document.querySelectorAll('#accentRow .accent-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.brandAccent = btn.dataset.accent;
+      document.querySelectorAll('#accentRow .accent-opt').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      savePrefs();
+      render(true);
+    });
+  });
+
+  document.getElementById('sliderGrain').addEventListener('input', e => {
+    state.filmGrain = clampInt(e.target.value, 0, 100, 0);
+    document.getElementById('grainVal').textContent = `${state.filmGrain}%`;
+    document.getElementById('lookSummary').textContent = `${state.filmGrain}% · ${state.filmVignette}%`;
+    savePrefs();
+    render();
+  });
+
+  document.getElementById('sliderVignette').addEventListener('input', e => {
+    state.filmVignette = clampInt(e.target.value, 0, 100, 0);
+    document.getElementById('vignetteVal').textContent = `${state.filmVignette}%`;
+    document.getElementById('lookSummary').textContent = `${state.filmGrain}% · ${state.filmVignette}%`;
+    savePrefs();
+    render();
+  });
+
+  document.getElementById('btnResetLook').addEventListener('click', () => {
+    state.filmGrain = 0;
+    state.filmVignette = 0;
+    updateLookSummary();
+    savePrefs();
+    render(true);
+  });
+
   document.getElementById('btnResetCompose').addEventListener('click', () => resetComposition(false));
 
   document.getElementById('sliderPanX').addEventListener('input', e => {
@@ -1722,18 +2025,23 @@
     ['inAperture', 'aperture'],
     ['inShutter', 'shutter'],
     ['inIso', 'iso'],
-    ['inLocation', 'location']
+    ['inLocation', 'location'],
+    ['inDate', 'date']
   ];
   for (const [id, key] of inputMap) {
     document.getElementById(id).addEventListener('input', e => {
       state.exif[key] = e.target.value;
+      if (state.sampleIndex >= sampleSources.length) {
+        const photo = customPhotos[state.sampleIndex - sampleSources.length];
+        if (photo) photo.exif[key] = e.target.value;
+      }
       render();
     });
   }
 
   document.getElementById('chkShowExif').addEventListener('change', e => { state.showExif = e.target.checked; savePrefs(); render(true); });
-  document.getElementById('chkShowRedDot').addEventListener('change', e => { state.showRedDot = e.target.checked; savePrefs(); render(true); });
   document.getElementById('chkShowLocation').addEventListener('change', e => { state.showLocation = e.target.checked; savePrefs(); render(true); });
+  document.getElementById('chkShowDate').addEventListener('change', e => { state.showDateStamp = e.target.checked; savePrefs(); render(true); });
   document.getElementById('chkShowArchive').addEventListener('change', e => { state.showArchiveMark = e.target.checked; savePrefs(); render(true); });
   document.getElementById('chkShowGuides').addEventListener('change', e => { state.showGuides = e.target.checked; savePrefs(); render(); });
 
@@ -1802,13 +2110,34 @@
     }
   });
 
+  document.getElementById('btnBatchExport').addEventListener('click', () => {
+    if (customPhotos.length < 2) return;
+    const t = uiText(state.lang);
+    const btn = document.getElementById('btnBatchExport');
+    btn.disabled = true;
+    const off = document.createElement('canvas');
+    const items = [...customPhotos];
+    items.forEach((item, idx) => {
+      setTimeout(() => {
+        renderExifFrame(off, item.canvas, item.exif, false);
+        const num = String(idx + 1).padStart(2, '0');
+        downloadDataUrl(off.toDataURL('image/png'), `FilmCarousel-EXIF-${state.frameStyle}-${num}.png`);
+        if (idx === items.length - 1) {
+          btn.disabled = false;
+          showToast(t.toastBatchExport.replace('{n}', String(items.length)));
+        }
+      }, idx * 280);
+    });
+  });
+
   btnShareOutput.addEventListener('click', shareCurrentOutput);
 
   /* ========================
      EXPOSED HOOKS & BOOTSTRAP
   ======================== */
-  window.filmCarouselCanUpdate = () => !state.hasCustomPhoto;
+  window.filmCarouselCanUpdate = () => customPhotos.length === 0;
   window.filmCarouselParseExif = parseJpegExif;
+  window.filmCarouselFormatDate = formatExifDate;
 
   const versionEl = document.getElementById('version');
   if (versionEl && typeof RELEASE === 'string') versionEl.textContent = RELEASE;

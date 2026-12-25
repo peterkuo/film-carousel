@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#121212">
-  <meta name="description" content="FilmCarousel — 100% browser-local EXIF archival film frame studio and seamless IG 4:5 carousel slicer. Auto-reads JPEG EXIF, previews swipeable slides, and exports lossless PNGs with zero watermarks.">
+  <meta name="description" content="FilmCarousel — 100% browser-local EXIF archival film frame studio and seamless IG 4:5 carousel slicer. Batch-frame photos, add orange date stamps, grain, vignette, signature accents, and export lossless PNGs in 18 languages.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FilmCarousel">
@@ -208,7 +208,9 @@ html, body {
 
 .lang-select {
   padding-inline: 10px 8px;
-  max-width: 124px;
+  min-width: 112px;
+  max-width: 156px;
+  white-space: nowrap;
   background-color: var(--bg-surface);
   color: var(--text-primary);
 }
@@ -868,6 +870,126 @@ html, body {
   border-color: var(--text-primary);
 }
 
+/* Brand Signature Accent Bar */
+.accent-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.accent-opt {
+  min-height: 36px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.accent-opt:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.accent-opt.active {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.accent-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+}
+.accent-swatch-none {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+}
+.accent-swatch-leica {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #E63946;
+}
+.accent-swatch-hasselblad {
+  width: 5px;
+  height: 12px;
+  border-radius: 1.5px;
+  background: #FF6A00;
+}
+.accent-swatch-fujifilm {
+  width: 11px;
+  height: 6px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #00A859 0 76%, #E60012 76% 100%);
+}
+
+/* Collapsible Film Texture Details */
+.panel-details {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+.panel-details-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.panel-details-summary::-webkit-details-marker {
+  display: none;
+}
+.panel-details-summary::after {
+  content: "▸";
+  font-size: 11px;
+  color: var(--text-secondary);
+  transition: transform var(--transition-fast);
+  margin-inline-start: 4px;
+}
+.panel-details[open] .panel-details-summary::after {
+  transform: rotate(90deg);
+}
+.details-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-inline-start: auto;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.panel-details-body {
+  padding: 4px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+.align-self-end {
+  align-self: flex-end;
+}
+
 /* EXIF Form Inputs */
 .exif-grid {
   display: grid;
@@ -1047,6 +1169,26 @@ input[type="range"]::-moz-range-thumb {
   opacity: 0.65;
   cursor: wait;
   transform: none;
+}
+
+.cta-batch {
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+.cta-batch:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-red);
 }
 
 .cta-share {
@@ -1308,10 +1450,10 @@ dialog::backdrop {
     gap: 8px;
   }
   .topbar-brand {
-    max-width: calc(100% - 170px);
+    max-width: calc(100% - 196px);
   }
   .topbar-actions {
-    gap: 6px;
+    gap: 5px;
   }
   .top-pill {
     height: 32px;
@@ -1326,9 +1468,11 @@ dialog::backdrop {
     padding: 0;
   }
   .lang-select {
-    max-width: 96px;
+    min-width: 7.4rem;
+    max-width: 8.6rem;
     padding-inline: 6px 4px;
     font-size: 11.5px;
+    white-space: nowrap;
   }
   .help-pill {
     width: 32px;
@@ -1393,13 +1537,14 @@ dialog::backdrop {
     font-size: 9.5px;
   }
   .lang-select {
-    max-width: 82px;
+    min-width: 6.8rem;
+    max-width: 7.4rem;
   }
 }
 </style>
 </head>
 <body>
-  <input type="file" id="fileInput" accept="image/*" class="hidden">
+  <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
 
   <header class="topbar">
     <div class="topbar-brand">
@@ -1408,7 +1553,7 @@ dialog::backdrop {
         <strong class="brand-name" id="brandName">FilmCarousel</strong>
       </div>
       <div class="meta-line" dir="ltr">
-        <small id="version">v001</small>
+        <small id="version">v002</small>
         <span class="beta-tag">· Beta</span>
         <span class="byline">by TaiOne</span>
       </div>
@@ -1439,7 +1584,7 @@ dialog::backdrop {
     <section class="stage-area" aria-label="Canvas preview stage">
       <div class="stage-toolbar">
         <div class="stage-status">
-          <span class="status-chip"><span class="status-dot" aria-hidden="true"></span><span id="statusModeLabel" dir="ltr">EXIF Archival Frame</span></span>
+          <span class="status-chip"><span class="status-dot" aria-hidden="true"></span><span id="statusModeLabel">EXIF Archival Frame</span></span>
           <span id="statusResLabel" class="res-badge" dir="ltr">1800 × 1201 px</span>
           <span id="exifSourceBadge" class="exif-source-badge hidden" dir="ltr">EXIF READ</span>
         </div>
@@ -1462,7 +1607,7 @@ dialog::backdrop {
           <span data-ui="panHint">Drag horizontally on canvas to compose · Red dashed lines mark IG 4:5 cuts</span>
         </div>
         <div class="pan-hint stage-tip" id="exifDropHint">
-          <span data-ui="exifDropHint">Click Upload, drag &amp; drop, or paste (Ctrl+V / ⌘V) a local photo — EXIF auto-fills when present</span>
+          <span data-ui="exifDropHint">Upload, drag &amp; drop, or paste (Ctrl+V / ⌘V) one or more local photos — JPEG EXIF auto-fills when present</span>
         </div>
       </div>
 
@@ -1521,7 +1666,7 @@ dialog::backdrop {
         <div class="panel-section">
           <div class="section-label">
             <span data-ui="secRoll">Film Roll Samples / Local</span>
-            <span class="mono-tag" dir="ltr">35MM RAW</span>
+            <button type="button" class="mini-reset-btn hidden" id="btnClearUploads" data-ui="clearUploads">Clear</button>
           </div>
           <div class="sample-grid" id="sampleGrid"></div>
         </div>
@@ -1600,6 +1745,28 @@ dialog::backdrop {
         </div>
 
         <div class="panel-section">
+          <div class="section-label"><span data-ui="secAccent">Signature Accent Bar</span></div>
+          <div class="accent-row" id="accentRow">
+            <button type="button" class="accent-opt" data-accent="none" aria-pressed="false">
+              <span class="accent-swatch accent-swatch-none" aria-hidden="true"></span>
+              <span data-ui="accentNone">None</span>
+            </button>
+            <button type="button" class="accent-opt active" data-accent="leica" aria-pressed="true">
+              <span class="accent-swatch accent-swatch-leica" aria-hidden="true"></span>
+              <span data-ui="accentLeica">Leica</span>
+            </button>
+            <button type="button" class="accent-opt" data-accent="hasselblad" aria-pressed="false">
+              <span class="accent-swatch accent-swatch-hasselblad" aria-hidden="true"></span>
+              <span data-ui="accentHasselblad">Hasselblad</span>
+            </button>
+            <button type="button" class="accent-opt" data-accent="fujifilm" aria-pressed="false">
+              <span class="accent-swatch accent-swatch-fujifilm" aria-hidden="true"></span>
+              <span data-ui="accentFuji">Fujifilm</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-section">
           <div class="section-label">
             <span data-ui="secExifData">EXIF Metadata</span>
             <span class="mono-tag live-tag" dir="ltr">LIVE</span>
@@ -1625,12 +1792,40 @@ dialog::backdrop {
               <label for="inIso">ISO</label>
               <input type="text" id="inIso" value="ISO 400" maxlength="20" autocomplete="off" dir="ltr">
             </div>
-            <div class="exif-field full">
+            <div class="exif-field">
               <label for="inLocation" data-ui="lblLocation">Location / Caption</label>
               <input type="text" id="inLocation" value="KYOTO, JAPAN" maxlength="60" autocomplete="off" dir="auto">
             </div>
+            <div class="exif-field">
+              <label for="inDate" data-ui="lblDate">Date Stamp</label>
+              <input type="text" id="inDate" value="'25 11 08" maxlength="16" placeholder="'26 12 25" autocomplete="off" dir="ltr">
+            </div>
           </div>
         </div>
+
+        <details class="panel-details" id="detailsFilmLook">
+          <summary class="panel-details-summary">
+            <span data-ui="secFilmLook">Film Texture</span>
+            <span class="details-meta" id="lookSummary" dir="ltr">0% · 0%</span>
+          </summary>
+          <div class="panel-details-body">
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderGrain" data-ui="lblGrain">Film Grain</label>
+                <span class="slider-val" id="grainVal" dir="ltr">0%</span>
+              </div>
+              <input type="range" id="sliderGrain" min="0" max="100" value="0" step="1">
+            </div>
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderVignette" data-ui="lblVignette">Vignette</label>
+                <span class="slider-val" id="vignetteVal" dir="ltr">0%</span>
+              </div>
+              <input type="range" id="sliderVignette" min="0" max="100" value="0" step="1">
+            </div>
+            <button type="button" class="mini-reset-btn align-self-end" id="btnResetLook" data-ui="resetLook">Reset</button>
+          </div>
+        </details>
 
         <div class="panel-section">
           <div class="section-label"><span data-ui="secDetails">Display Options</span></div>
@@ -1641,13 +1836,13 @@ dialog::backdrop {
               <span class="toggle-switch" aria-hidden="true"></span>
             </label>
             <label class="toggle-row">
-              <span data-ui="togRedDot">Show Leica Red Dot</span>
-              <input type="checkbox" id="chkShowRedDot" checked>
+              <span data-ui="togLocation">Show Location</span>
+              <input type="checkbox" id="chkShowLocation" checked>
               <span class="toggle-switch" aria-hidden="true"></span>
             </label>
             <label class="toggle-row">
-              <span data-ui="togLocation">Show Location</span>
-              <input type="checkbox" id="chkShowLocation" checked>
+              <span data-ui="togDate">Show Orange Date Stamp</span>
+              <input type="checkbox" id="chkShowDate">
               <span class="toggle-switch" aria-hidden="true"></span>
             </label>
             <label class="toggle-row" id="rowShowArchive">
@@ -1670,6 +1865,9 @@ dialog::backdrop {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span id="exportBtnText">Export High-Res PNG</span>
           </button>
+          <button type="button" class="cta-batch hidden" id="btnBatchExport">
+            <span id="batchExportText">All (2)</span>
+          </button>
           <button type="button" class="cta-share hidden" id="btnShareOutput" aria-label="Share image">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
           </button>
@@ -1688,6 +1886,7 @@ dialog::backdrop {
       <button id="shareAppBtn" type="button" class="dialog-share-btn" data-text="shareApp">Share app link</button>
       <p class="help-para" id="helpIntro"></p>
       <p class="help-para" id="helpExif"></p>
+      <p class="help-para" id="helpBatch"></p>
       <p class="help-para" id="helpCarousel"></p>
       <p class="help-para" id="helpPrivacy"></p>
     <p data-text="fixedVersion"></p>
@@ -1721,13 +1920,13 @@ SOFTWARE.</pre></details>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
 
 // 18-language shell strings for Help, updates, offline download, history, author & R042/R053.
-// Full studio UI translations live in UI_TEXT below (en + zh-TW during v001 Beta).
+// Full 18-language studio UI translations live in UI_TEXT below.
 const messages = {
   "en": {
     "name": "English",
@@ -2307,154 +2506,1753 @@ const messages = {
   }
 };
 
-// Full product UI translations for v001 Beta (English + Traditional Chinese Taiwan).
-// Other locales fall back cleanly to English until the full 18-language pass.
+// Full 18-language studio UI translations.
 const UI_TEXT = {
   "en": {
-    appName: "FilmCarousel",
-    pageTitle: "FilmCarousel — EXIF Film Frame & IG Seamless Slicer",
-    modeExif: "EXIF Film Frame",
-    modeCarousel: "IG Seamless Slicer",
-    uploadBtn: "Upload Photo",
-    dropPrompt: "Drop photo to load locally",
-    tabCrop: "Crop Canvas",
-    tabIg: "IG Swipe Preview",
-    panHint: "Drag horizontally on canvas to compose · Red dashed lines mark IG 4:5 cuts",
-    exifDropHint: "Upload, drag & drop, or paste (Ctrl+V / ⌘V) a local photo — JPEG EXIF auto-fills when present",
-    igSwipeTip: "Swipe or tap arrows to feel the seamless panorama transition",
-    slicesPreviewTitle: "Live Sliced Outputs (Click any slide to download 1080×1350 PNG)",
-    secRoll: "Film Roll Samples / Local",
-    secFrameStyle: "Film Frame Style",
-    frameLeica: "Leica Archival",
-    framePolaroid: "Polaroid Wide",
-    frameDark: "Darkroom Gallery",
-    frameGlass: "Frosted Glass",
-    secRatio: "Output Aspect Ratio",
-    ratioAuto: "Original",
-    secPages: "IG 4:5 Slide Count",
-    pages2: "2 Slides (8:5)",
-    pages3: "3 Slides (12:5)",
-    secCarouselBg: "Canvas Backdrop",
-    bgBleed: "Full Bleed",
-    bgPaper: "Paper Mat",
-    bgDark: "Dark Mat",
-    secCompose: "Composition",
-    resetCompose: "Reset",
-    lblPanX: "Horizontal Pan (X)",
-    lblZoom: "Zoom Scale",
-    secExifData: "EXIF Metadata",
-    lblCamera: "Camera Model",
-    lblFocal: "Focal",
-    lblAperture: "Aperture",
-    lblShutter: "Shutter",
-    lblLocation: "Location / Caption",
-    secDetails: "Display Options",
-    togExif: "Show EXIF Bar",
-    togRedDot: "Show Leica Red Dot",
-    togLocation: "Show Location",
-    togArchive: "Show Archive Signature",
-    togGuides: "Show Red Dashed Guides",
-    exportExif: "Export High-Res PNG",
-    exportCarousel: "Download All Slides",
-    exporting: "Exporting…",
-    exportMeta: "100% Client-Side Canvas · Zero Compression · No Watermarks",
-    toastDownloaded: "High-res framed PNG exported!",
-    toastSliceDl: "Slide {n} (1080×1350 PNG) downloaded!",
-    toastAllSlices: "Exported all {n} seamless 4:5 slides!",
-    toastUploaded: "Local photo loaded! Ready to frame & slice.",
-    toastUploadedExif: "Photo loaded with camera EXIF auto-filled!",
-    toastInvalidFile: "Please select a supported image file.",
-    toastLinkCopied: "App link copied!",
-    toastLinkCopyFailed: "Could not copy link. Copy it from the address bar.",
-    toastShared: "Shared!",
-    toastShareFailed: "Share unavailable — use the Download button instead.",
-    toastComposeReset: "Framing reset to center.",
-    igCaption: "Seamless wide-angle film panorama. Swipe across →",
-    slideLabel: "Slide 0{n}",
-    dlShort: "Save",
-    myPhoto: "My Photo",
-    samples: ["Kyoto Dusk", "Blue Hour", "Cafe Light"],
-    helpIntroHead: "What it does: ",
-    helpIntroBody: "Turn any photo into a gallery-ready EXIF archival frame or a seamless 2- / 3-slide Instagram 4:5 carousel directly in your browser.",
-    helpExifHead: "Auto EXIF reading: ",
-    helpExifBody: "Uploading a JPEG auto-reads camera model, focal length, aperture, shutter, and ISO locally when present. You can edit every field live before exporting.",
-    helpCarouselHead: "IG Seamless Slicer: ",
-    helpCarouselBody: "Drag directly on the canvas to avoid slicing faces along the red dashed cut lines, preview the swipe in the phone frame, then export individual 1080×1350 PNGs or all slides in sequence. On iPhone Safari, tap each preview card if batch download is blocked.",
-    helpPrivacyHead: "Privacy & local processing: ",
-    helpPrivacyBody: "Your photos never leave your device. GPS data is never placed on frames, and Canvas re-encoding strips original metadata on export. Only UI preferences stay in local storage."
+    "appName": "FilmCarousel",
+    "pageTitle": "FilmCarousel — EXIF Film Frame & IG Seamless Slicer",
+    "modeExif": "EXIF Film Frame",
+    "modeCarousel": "IG Seamless Slicer",
+    "statusExifMode": "EXIF Archival Frame",
+    "statusCarouselMode": "IG 4:5 × {n} Seamless",
+    "uploadBtn": "Upload Photo",
+    "clearUploads": "Clear",
+    "dropPrompt": "Drop photos to load locally",
+    "tabCrop": "Crop Canvas",
+    "tabIg": "IG Swipe Preview",
+    "panHint": "Drag horizontally on canvas to compose · Red dashed lines mark IG 4:5 cuts",
+    "exifDropHint": "Upload, drag & drop, or paste (Ctrl+V / ⌘V) one or more local photos — JPEG EXIF auto-fills when present",
+    "igSwipeTip": "Swipe or tap arrows to feel the seamless panorama transition",
+    "slicesPreviewTitle": "Live Sliced Outputs (Click any slide to download 1080×1350 PNG)",
+    "secRoll": "Film Roll Samples / Local",
+    "secFrameStyle": "Film Frame Style",
+    "frameLeica": "Leica Archival",
+    "framePolaroid": "Polaroid Wide",
+    "frameDark": "Darkroom Gallery",
+    "frameGlass": "Frosted Glass",
+    "secRatio": "Output Aspect Ratio",
+    "ratioAuto": "Original",
+    "secPages": "IG 4:5 Slide Count",
+    "pages2": "2 Slides (8:5)",
+    "pages3": "3 Slides (12:5)",
+    "secCarouselBg": "Canvas Backdrop",
+    "bgBleed": "Full Bleed",
+    "bgPaper": "Paper Mat",
+    "bgDark": "Dark Mat",
+    "secCompose": "Composition",
+    "resetCompose": "Reset",
+    "lblPanX": "Horizontal Pan (X)",
+    "lblZoom": "Zoom Scale",
+    "secAccent": "Signature Accent Bar",
+    "accentNone": "None",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "EXIF Metadata",
+    "lblCamera": "Camera Model",
+    "lblFocal": "Focal",
+    "lblAperture": "Aperture",
+    "lblShutter": "Shutter",
+    "lblLocation": "Location / Caption",
+    "lblDate": "Date Stamp",
+    "secFilmLook": "Film Texture",
+    "resetLook": "Reset",
+    "lblGrain": "Film Grain",
+    "lblVignette": "Vignette",
+    "secDetails": "Display Options",
+    "togExif": "Show EXIF Bar",
+    "togLocation": "Show Location",
+    "togDate": "Show Orange Date Stamp",
+    "togArchive": "Show Archive Signature",
+    "togGuides": "Show Red Dashed Guides",
+    "exportExif": "Export High-Res PNG",
+    "exportCarousel": "Download All Slides",
+    "batchExport": "All ({n})",
+    "exporting": "Exporting…",
+    "exportMeta": "100% Client-Side Canvas · Zero Compression · No Watermarks",
+    "toastDownloaded": "High-res framed PNG exported!",
+    "toastSliceDl": "Slide {n} (1080×1350 PNG) downloaded!",
+    "toastAllSlices": "Exported all {n} seamless 4:5 slides!",
+    "toastBatchExport": "Batch-exported {n} framed PNGs!",
+    "toastBatchLoaded": "Loaded {n} local photos for batch framing!",
+    "toastBatchLimit": "Loaded first {n} photos (12 max per batch).",
+    "toastClearedUploads": "Cleared uploaded photos.",
+    "toastUploaded": "Local photo loaded! Ready to frame & slice.",
+    "toastUploadedExif": "Photo loaded with camera EXIF auto-filled!",
+    "toastInvalidFile": "Please select a supported image file.",
+    "toastLinkCopied": "App link copied!",
+    "toastLinkCopyFailed": "Could not copy link. Copy it from the address bar.",
+    "toastShared": "Shared!",
+    "toastShareFailed": "Share unavailable — use the Download button instead.",
+    "toastComposeReset": "Framing reset to center.",
+    "igCaption": "Seamless wide-angle film panorama. Swipe across →",
+    "slideLabel": "Slide 0{n}",
+    "dlShort": "Save",
+    "myPhoto": "My Photo",
+    "samples": [
+      "Kyoto Dusk",
+      "Blue Hour",
+      "Cafe Light"
+    ],
+    "helpIntroHead": "What it does: ",
+    "helpIntroBody": "Turn any photo into a gallery-ready EXIF archival frame or a seamless 2- / 3-slide Instagram 4:5 carousel directly in your browser.",
+    "helpExifHead": "Auto EXIF & film look: ",
+    "helpExifBody": "Uploading a JPEG auto-reads camera model, focal length, aperture, shutter, ISO, and capture date locally. Customize Leica/Hasselblad/Fujifilm accent bars, orange date stamps, grain, and vignette.",
+    "helpBatchHead": "Batch framing: ",
+    "helpBatchBody": "Select or drop up to 12 photos at once to keep individual EXIF per photo and batch-export them sequentially with the same frame style. On iPhone Safari, tap each thumbnail if batch download is throttled.",
+    "helpCarouselHead": "IG Seamless Slicer: ",
+    "helpCarouselBody": "Drag directly on the canvas to avoid slicing faces along the red dashed cut lines, preview the swipe in the phone frame, then export individual 1080×1350 PNGs or all slides in sequence.",
+    "helpPrivacyHead": "Privacy & local processing: ",
+    "helpPrivacyBody": "Your photos never leave your device. GPS data is never placed on frames, and Canvas re-encoding strips original metadata on export. Only UI preferences stay in local storage."
   },
   "zh-TW": {
-    appName: "FilmCarousel 膠片相框",
-    pageTitle: "FilmCarousel 膠片相框 — EXIF 相框與 IG 無縫輪播切片",
-    modeExif: "單張 EXIF 相框",
-    modeCarousel: "IG 無縫跨頁切片",
-    uploadBtn: "上傳照片",
-    dropPrompt: "放開即可在本地載入照片",
-    tabCrop: "裁切畫布",
-    tabIg: "模擬 IG 滑動預覽",
-    panHint: "可直接在畫布上左右拖曳構圖，紅虛線為 IG 4:5 分頁裁切線",
-    exifDropHint: "點擊上傳、拖曳或貼上（Ctrl+V / ⌘V）本地照片 — 支援自動讀取 JPEG EXIF",
-    igSwipeTip: "左右滑動圖片或點擊箭頭，感受無縫跨頁輪播手感",
-    slicesPreviewTitle: "切片成品即時預覽（點擊單張即可下載 1080×1350 PNG）",
-    secRoll: "底片範例庫 / 本地照片",
-    secFrameStyle: "膠片相框樣式",
-    frameLeica: "徠卡底條白框",
-    framePolaroid: "拍立得寬底",
-    frameDark: "暗黑展覽框",
-    frameGlass: "毛玻璃浮雕框",
-    secRatio: "輸出畫幅比例",
-    ratioAuto: "原圖寬幅",
-    secPages: "IG 4:5 跨頁張數",
-    pages2: "2 頁無縫 (8:5)",
-    pages3: "3 頁無縫 (12:5)",
-    secCarouselBg: "跨頁底板風格",
-    bgBleed: "滿版跨頁",
-    bgPaper: "紙白留邊",
-    bgDark: "暗房黑底",
-    secCompose: "構圖微調",
-    resetCompose: "重置",
-    lblPanX: "水平位置 (Pan X)",
-    lblZoom: "縮放倍率 (Zoom)",
-    secExifData: "EXIF 參數編輯",
-    lblCamera: "相機型號",
-    lblFocal: "焦段",
-    lblAperture: "光圈",
-    lblShutter: "快門",
-    lblLocation: "拍攝地點 / 副標",
-    secDetails: "細節開關",
-    togExif: "顯示 EXIF 資訊列",
-    togRedDot: "顯示徠卡紅點標記",
-    togLocation: "顯示拍攝地點",
-    togArchive: "顯示展覽落款字樣",
-    togGuides: "顯示紅虛線分頁裁切線",
-    exportExif: "下載高解析 PNG",
-    exportCarousel: "一鍵下載全部切片",
-    exporting: "匯出中…",
-    exportMeta: "100% 本地瀏覽器渲染 · 無壓縮無浮水印",
-    toastDownloaded: "已下載高解析相框成品！",
-    toastSliceDl: "已下載第 {n} 張 1080×1350 切片！",
-    toastAllSlices: "已依序匯出 {n} 張 4:5 無縫切片！",
-    toastUploaded: "已載入本地照片，可立即套用相框與切片！",
-    toastUploadedExif: "已載入照片並自動帶入相機 EXIF！",
-    toastInvalidFile: "請選擇支援的圖片檔案（JPG、PNG、WebP 等）。",
-    toastLinkCopied: "已複製工具連結！",
-    toastLinkCopyFailed: "無法自動複製，請從網址列手動複製。",
-    toastShared: "已開啟系統分享！",
-    toastShareFailed: "此環境不支援直接分享，請改用下載按鈕。",
-    toastComposeReset: "構圖位置與縮放已重置。",
-    igCaption: "無縫跨頁實拍，左右滑動體驗寬幅膠片視野。",
-    slideLabel: "第 {n} 頁",
-    dlShort: "下載",
-    myPhoto: "我的照片",
-    samples: ["京都黃昏", "海邊藍調", "咖啡光影"],
-    helpIntroHead: "工具用途：",
-    helpIntroBody: "免安裝、免登入，直接在瀏覽器完成「單張 EXIF 膠片展覽相框」與「IG 4:5 兩頁／三頁無縫跨頁輪播切片」。",
-    helpExifHead: "自動讀取 EXIF：",
-    helpExifBody: "匯入 JPEG 原圖時，會於本機自動解析相機型號、焦段、光圈、快門與 ISO；匯出前可隨時手動微調文字。",
-    helpCarouselHead: "無縫輪播切片：",
-    helpCarouselBody: "可直接左右拖曳畫布避開人物壓線，並切換「模擬 IG 滑動預覽」驗收手感。若 iPhone Safari 阻擋批次下載，直接點下方單張卡片即可逐張儲存 1080×1350 PNG。",
-    helpPrivacyHead: "隱私與本地運算：",
-    helpPrivacyBody: "照片全程不離開你的裝置，絕不上傳伺服器；預設不把 GPS 座標印上相框，且透過 Canvas 重繪會自動剝離原始中繼資料。瀏覽器僅記憶語言與版面偏好。"
+    "appName": "FilmCarousel 膠片相框",
+    "pageTitle": "FilmCarousel 膠片相框 — EXIF 相框與 IG 無縫輪播切片",
+    "modeExif": "單張 EXIF 相框",
+    "modeCarousel": "IG 無縫跨頁切片",
+    "statusExifMode": "EXIF 典藏相框",
+    "statusCarouselMode": "IG 4:5 × {n} 無縫跨頁",
+    "uploadBtn": "上傳照片",
+    "clearUploads": "清空",
+    "dropPrompt": "放開即可在本地載入照片",
+    "tabCrop": "裁切畫布",
+    "tabIg": "模擬 IG 滑動預覽",
+    "panHint": "可直接在畫布上左右拖曳構圖，紅虛線為 IG 4:5 分頁裁切線",
+    "exifDropHint": "點擊上傳、拖曳或貼上（Ctrl+V / ⌘V）單張或多張照片 — 自動讀取 JPEG EXIF 與日期",
+    "igSwipeTip": "左右滑動圖片或點擊箭頭，感受無縫跨頁輪播手感",
+    "slicesPreviewTitle": "切片成品即時預覽（點擊單張即可下載 1080×1350 PNG）",
+    "secRoll": "底片範例庫 / 本地照片",
+    "secFrameStyle": "膠片相框樣式",
+    "frameLeica": "徠卡底條白框",
+    "framePolaroid": "拍立得寬底",
+    "frameDark": "暗黑展覽框",
+    "frameGlass": "毛玻璃浮雕框",
+    "secRatio": "輸出畫幅比例",
+    "ratioAuto": "原圖寬幅",
+    "secPages": "IG 4:5 跨頁張數",
+    "pages2": "2 頁無縫 (8:5)",
+    "pages3": "3 頁無縫 (12:5)",
+    "secCarouselBg": "跨頁底板風格",
+    "bgBleed": "滿版跨頁",
+    "bgPaper": "紙白留邊",
+    "bgDark": "暗房黑底",
+    "secCompose": "構圖微調",
+    "resetCompose": "重置",
+    "lblPanX": "水平位置 (Pan X)",
+    "lblZoom": "縮放倍率 (Zoom)",
+    "secAccent": "底部色條風格",
+    "accentNone": "無",
+    "accentLeica": "徠卡紅",
+    "accentHasselblad": "哈蘇橘",
+    "accentFuji": "富士綠",
+    "secExifData": "EXIF 參數編輯",
+    "lblCamera": "相機型號",
+    "lblFocal": "焦段",
+    "lblAperture": "光圈",
+    "lblShutter": "快門",
+    "lblLocation": "拍攝地點 / 副標",
+    "lblDate": "日期戳記",
+    "secFilmLook": "底片質感",
+    "resetLook": "重置",
+    "lblGrain": "顆粒強度",
+    "lblVignette": "暗角強度",
+    "secDetails": "細節開關",
+    "togExif": "顯示 EXIF 資訊列",
+    "togLocation": "顯示拍攝地點",
+    "togDate": "顯示橘色日期戳記",
+    "togArchive": "顯示展覽落款字樣",
+    "togGuides": "顯示紅虛線分頁裁切線",
+    "exportExif": "下載高解析 PNG",
+    "exportCarousel": "一鍵下載全部切片",
+    "batchExport": "批次 ({n})",
+    "exporting": "匯出中…",
+    "exportMeta": "100% 本地瀏覽器渲染 · 無壓縮無浮水印",
+    "toastDownloaded": "已下載高解析相框成品！",
+    "toastSliceDl": "已下載第 {n} 張 1080×1350 切片！",
+    "toastAllSlices": "已依序匯出 {n} 張 4:5 無縫切片！",
+    "toastBatchExport": "已依序批次匯出 {n} 張相框 PNG！",
+    "toastBatchLoaded": "已載入 {n} 張本地照片，可批次套框下載！",
+    "toastBatchLimit": "單批上限 12 張，已載入前 {n} 張。",
+    "toastClearedUploads": "已清空上傳的照片。",
+    "toastUploaded": "已載入本地照片，可立即套用相框與切片！",
+    "toastUploadedExif": "已載入照片並自動帶入相機 EXIF 與日期！",
+    "toastInvalidFile": "請選擇支援的圖片檔案（JPG、PNG、WebP 等）。",
+    "toastLinkCopied": "已複製工具連結！",
+    "toastLinkCopyFailed": "無法自動複製，請從網址列手動複製。",
+    "toastShared": "已開啟系統分享！",
+    "toastShareFailed": "此環境不支援直接分享，請改用下載按鈕。",
+    "toastComposeReset": "構圖位置與縮放已重置。",
+    "igCaption": "無縫跨頁實拍，左右滑動體驗寬幅膠片視野。",
+    "slideLabel": "第 {n} 頁",
+    "dlShort": "下載",
+    "myPhoto": "我的照片",
+    "samples": [
+      "京都黃昏",
+      "海邊藍調",
+      "咖啡光影"
+    ],
+    "helpIntroHead": "工具用途：",
+    "helpIntroBody": "免安裝、免登入，直接在瀏覽器完成「單張 EXIF 膠片展覽相框」與「IG 4:5 兩頁／三頁無縫跨頁輪播切片」。",
+    "helpExifHead": "自動 EXIF 與底片質感：",
+    "helpExifBody": "匯入 JPEG 原圖時於本機自動解析相機型號、焦段、光圈、快門、ISO 與拍攝日期；可自由切換徠卡／哈蘇／富士底部色條、橘色日期戳記、顆粒與暗角。",
+    "helpBatchHead": "多張批次套框：",
+    "helpBatchBody": "一次選取或拖曳最多 12 張照片，每張獨立保存 EXIF 並以同一組風格批次依序匯出。若 iPhone Safari 阻擋連續下載，點縮圖逐張儲存即可。",
+    "helpCarouselHead": "無縫輪播切片：",
+    "helpCarouselBody": "可直接左右拖曳畫布避開人物壓線，並切換「模擬 IG 滑動預覽」驗收手感。點下方單張卡片即可個別下載 1080×1350 PNG。",
+    "helpPrivacyHead": "隱私與本地運算：",
+    "helpPrivacyBody": "照片全程不離開你的裝置，絕不上傳伺服器；預設不把 GPS 座標印上相框，且透過 Canvas 重繪會自動剝離原始中繼資料。瀏覽器僅記憶語言與版面偏好。"
+  },
+  "zh-CN": {
+    "appName": "FilmCarousel 胶片相框",
+    "pageTitle": "FilmCarousel 胶片相框 — EXIF 相框与 IG 无缝轮播切片",
+    "modeExif": "单张 EXIF 相框",
+    "modeCarousel": "IG 无缝跨页切片",
+    "statusExifMode": "EXIF 典藏相框",
+    "statusCarouselMode": "IG 4:5 × {n} 无缝跨页",
+    "uploadBtn": "上传照片",
+    "clearUploads": "清空",
+    "dropPrompt": "松开即可在本地加载照片",
+    "tabCrop": "裁切画布",
+    "tabIg": "模拟 IG 滑动预览",
+    "panHint": "可直接在画布上左右拖拽构图，红虚线为 IG 4:5 分页裁切线",
+    "exifDropHint": "点击上传、拖拽或粘贴（Ctrl+V / ⌘V）单张或多张照片 — 自动读取 JPEG EXIF 与日期",
+    "igSwipeTip": "左右滑动图片或点击箭头，体验无缝跨页轮播手感",
+    "slicesPreviewTitle": "切片成品实时预览（点击单张即可下载 1080×1350 PNG）",
+    "secRoll": "胶片示例库 / 本地照片",
+    "secFrameStyle": "胶片相框样式",
+    "frameLeica": "徕卡底条白框",
+    "framePolaroid": "拍立得宽底",
+    "frameDark": "暗黑展览框",
+    "frameGlass": "毛玻璃浮雕框",
+    "secRatio": "输出画幅比例",
+    "ratioAuto": "原图宽幅",
+    "secPages": "IG 4:5 跨页张数",
+    "pages2": "2 页无缝 (8:5)",
+    "pages3": "3 页无缝 (12:5)",
+    "secCarouselBg": "跨页底板风格",
+    "bgBleed": "满版跨页",
+    "bgPaper": "纸白留边",
+    "bgDark": "暗房黑底",
+    "secCompose": "构图微调",
+    "resetCompose": "重置",
+    "lblPanX": "水平位置 (Pan X)",
+    "lblZoom": "缩放倍率 (Zoom)",
+    "secAccent": "底部色条风格",
+    "accentNone": "无",
+    "accentLeica": "徕卡红",
+    "accentHasselblad": "哈苏橙",
+    "accentFuji": "富士绿",
+    "secExifData": "EXIF 参数编辑",
+    "lblCamera": "相机型号",
+    "lblFocal": "焦段",
+    "lblAperture": "光圈",
+    "lblShutter": "快门",
+    "lblLocation": "拍摄地点 / 副标",
+    "lblDate": "日期戳记",
+    "secFilmLook": "胶片质感",
+    "resetLook": "重置",
+    "lblGrain": "颗粒强度",
+    "lblVignette": "暗角强度",
+    "secDetails": "细节开关",
+    "togExif": "显示 EXIF 信息栏",
+    "togLocation": "显示拍摄地点",
+    "togDate": "显示橙色日期戳记",
+    "togArchive": "显示展览落款字样",
+    "togGuides": "显示红虚线分页裁切线",
+    "exportExif": "下载高清 PNG",
+    "exportCarousel": "一键下载全部切片",
+    "batchExport": "批量 ({n})",
+    "exporting": "导出中…",
+    "exportMeta": "100% 本地浏览器渲染 · 无压缩无水印",
+    "toastDownloaded": "已下载高清相框成品！",
+    "toastSliceDl": "已下载第 {n} 张 1080×1350 切片！",
+    "toastAllSlices": "已依次导出 {n} 张 4:5 无缝切片！",
+    "toastBatchExport": "已依次批量导出 {n} 张相框 PNG！",
+    "toastBatchLoaded": "已加载 {n} 张本地照片，可批量套框下载！",
+    "toastBatchLimit": "单批上限 12 张，已加载前 {n} 张。",
+    "toastClearedUploads": "已清空上传的照片。",
+    "toastUploaded": "已加载本地照片，可立即套用相框与切片！",
+    "toastUploadedExif": "已加载照片并自动带入相机 EXIF 与日期！",
+    "toastInvalidFile": "请选择受支持的图片文件（JPG、PNG、WebP 等）。",
+    "toastLinkCopied": "已复制工具链接！",
+    "toastLinkCopyFailed": "无法自动复制，请从地址栏手动复制。",
+    "toastShared": "已打开系统分享！",
+    "toastShareFailed": "当前环境不支持直接分享，请改用下载按钮。",
+    "toastComposeReset": "构图位置与缩放已重置。",
+    "igCaption": "无缝跨页实拍，左右滑动体验宽幅胶片视野。",
+    "slideLabel": "第 {n} 页",
+    "dlShort": "下载",
+    "myPhoto": "我的照片",
+    "samples": [
+      "京都黄昏",
+      "海边蓝调",
+      "咖啡光影"
+    ],
+    "helpIntroHead": "工具用途：",
+    "helpIntroBody": "免安装、免登录，直接在浏览器完成“单张 EXIF 胶片展览相框”与“IG 4:5 两页／三页无缝跨页轮播切片”。",
+    "helpExifHead": "自动 EXIF 与胶片质感：",
+    "helpExifBody": "导入 JPEG 原图时在本地自动解析相机型号、焦段、光圈、快门、ISO 与拍摄日期；可自由切换徕卡／哈苏／富士底部色条、橙色日期戳记、颗粒与暗角。",
+    "helpBatchHead": "多张批量套框：",
+    "helpBatchBody": "一次选择或拖拽最多 12 张照片，每张独立保存 EXIF 并以同一风格批量依次导出。若 iPhone Safari 限制连续下载，点缩略图逐张保存即可。",
+    "helpCarouselHead": "无缝轮播切片：",
+    "helpCarouselBody": "可直接左右拖拽画布避开人物压线，并切换“模拟 IG 滑动预览”确认效果。点击下方单张卡片即可单独下载 1080×1350 PNG。",
+    "helpPrivacyHead": "隐私与本地运算：",
+    "helpPrivacyBody": "照片全程不离开你的设备，绝不上传服务器；默认不将 GPS 坐标印上相框，且通过 Canvas 重绘自动剥离原始元数据。浏览器仅记住语言与界面偏好。"
+  },
+  "ja": {
+    "appName": "FilmCarousel フィルム枠",
+    "pageTitle": "FilmCarousel — EXIF フィルム枠 & IG シームレス分割",
+    "modeExif": "EXIF フィルム枠",
+    "modeCarousel": "IG シームレス分割",
+    "statusExifMode": "EXIF アーカイブ枠",
+    "statusCarouselMode": "IG 4:5 × {n} 分割",
+    "uploadBtn": "写真を選択",
+    "clearUploads": "クリア",
+    "dropPrompt": "ドロップしてローカル読み込み",
+    "tabCrop": "構図キャンバス",
+    "tabIg": "IG スワイプ確認",
+    "panHint": "キャンバスを左右にドラッグして構図調整 · 赤破線が IG 4:5 分割線",
+    "exifDropHint": "クリック・ドロップ・貼り付け（Ctrl+V / ⌘V）で複数読み込み可 — JPEG の EXIF と日付を自動取得",
+    "igSwipeTip": "左右にスワイプまたは矢印で継ぎ目を確認",
+    "slicesPreviewTitle": "分割プレビュー（タップで 1080×1350 PNG を個別保存）",
+    "secRoll": "フィルムサンプル / ローカル",
+    "secFrameStyle": "フレームスタイル",
+    "frameLeica": "ライカ白枠",
+    "framePolaroid": "ポラロイド風",
+    "frameDark": "暗室ギャラリー",
+    "frameGlass": "フロストガラス",
+    "secRatio": "出力アスペクト比",
+    "ratioAuto": "元の比率",
+    "secPages": "IG 4:5 枚数",
+    "pages2": "2 枚 (8:5)",
+    "pages3": "3 枚 (12:5)",
+    "secCarouselBg": "背景スタイル",
+    "bgBleed": "全面表示",
+    "bgPaper": "紙白余白",
+    "bgDark": "暗室マット",
+    "secCompose": "構図調整",
+    "resetCompose": "リセット",
+    "lblPanX": "水平位置 (X)",
+    "lblZoom": "ズーム倍率",
+    "secAccent": "アクセントカラー",
+    "accentNone": "なし",
+    "accentLeica": "ライカ赤",
+    "accentHasselblad": "ハッセル橙",
+    "accentFuji": "富士緑",
+    "secExifData": "EXIF 情報編集",
+    "lblCamera": "カメラ機種",
+    "lblFocal": "焦点距離",
+    "lblAperture": "絞り",
+    "lblShutter": "シャッター",
+    "lblLocation": "場所 / キャプション",
+    "lblDate": "日付スタンプ",
+    "secFilmLook": "フィルム質感",
+    "resetLook": "リセット",
+    "lblGrain": "粒状感",
+    "lblVignette": "周辺減光",
+    "secDetails": "表示オプション",
+    "togExif": "EXIF バーを表示",
+    "togLocation": "場所を表示",
+    "togDate": "オレンジ日付スタンプ",
+    "togArchive": "アーカイブ署名を表示",
+    "togGuides": "赤破線ガイドを表示",
+    "exportExif": "高画質 PNG を保存",
+    "exportCarousel": "全スライドを保存",
+    "batchExport": "一括 ({n})",
+    "exporting": "書き出し中…",
+    "exportMeta": "100% ブラウザ内処理 · 無圧縮・透かしなし",
+    "toastDownloaded": "高画質フレーム PNG を保存しました",
+    "toastSliceDl": "スライド {n} (1080×1350) を保存しました",
+    "toastAllSlices": "{n} 枚のスライドを順番に保存しました",
+    "toastBatchExport": "{n} 枚のフレーム PNG を一括保存しました",
+    "toastBatchLoaded": "{n} 枚の写真を読み込みました",
+    "toastBatchLimit": "一度に最大 12 枚のため先頭 {n} 枚を読み込みました",
+    "toastClearedUploads": "追加した写真をクリアしました",
+    "toastUploaded": "ローカル写真を読み込みました",
+    "toastUploadedExif": "EXIF と撮影日を自動入力しました",
+    "toastInvalidFile": "対応する画像ファイルを選んでください",
+    "toastLinkCopied": "リンクをコピーしました",
+    "toastLinkCopyFailed": "コピーできませんでした。アドレスバーからコピーしてください",
+    "toastShared": "共有を開きました",
+    "toastShareFailed": "共有に対応していないため保存ボタンをご利用ください",
+    "toastComposeReset": "構図を中央にリセットしました",
+    "igCaption": "継ぎ目のないワイドフィルムパノラマ。横にスワイプ →",
+    "slideLabel": "スライド 0{n}",
+    "dlShort": "保存",
+    "myPhoto": "マイ写真",
+    "samples": [
+      "京都の夕暮れ",
+      "海辺のブルー",
+      "カフェの光"
+    ],
+    "helpIntroHead": "概要：",
+    "helpIntroBody": "インストール不要で、ブラウザ上だけで「EXIF フィルム枠」と「IG 4:5 シームレス 2〜3 枚カルーセル」を作成できます。",
+    "helpExifHead": "自動 EXIF と質感：",
+    "helpExifBody": "JPEG 読み込み時に機種・焦点距離・F 値・シャッター・ISO・撮影日を端末内で自動解析。ライカ／ハッセルブラッド／富士フイルム風のカラーバー、日付スタンプ、粒状感、周辺減光を調整できます。",
+    "helpBatchHead": "一括フレーム適用：",
+    "helpBatchBody": "最大 12 枚まで同時選択・ドロップして、個別 EXIF を保ったまま同じデザインで連続書き出しできます。",
+    "helpCarouselHead": "IG シームレス分割：",
+    "helpCarouselBody": "赤い破線を避けてドラッグで構図を決め、スマホ枠でスワイプ確認してから 1080×1350 PNG を保存できます。",
+    "helpPrivacyHead": "プライバシー：",
+    "helpPrivacyBody": "写真は端末から送信されません。GPS 座標は枠に印字されず、Canvas 再描画で元メタデータも除去されます。"
+  },
+  "ko": {
+    "appName": "FilmCarousel 필름 프레임",
+    "pageTitle": "FilmCarousel — EXIF 필름 프레임 & IG 연속 분할",
+    "modeExif": "EXIF 필름 프레임",
+    "modeCarousel": "IG 연속 분할",
+    "statusExifMode": "EXIF 아카이브 프레임",
+    "statusCarouselMode": "IG 4:5 × {n} 연속 분할",
+    "uploadBtn": "사진 업로드",
+    "clearUploads": "지우기",
+    "dropPrompt": "사진을 놓아 로컬에 불러오기",
+    "tabCrop": "자르기 캔버스",
+    "tabIg": "IG 스와이프 미리보기",
+    "panHint": "캔버스를 좌우로 드래그해 구도 조정 · 빨간 점선이 IG 4:5 분할선",
+    "exifDropHint": "클릭·드래그·붙여넣기(Ctrl+V / ⌘V)로 여러 사진 불러오기 — JPEG EXIF와 날짜 자동 입력",
+    "igSwipeTip": "좌우로 밀거나 화살표를 눌러 연결감을 확인하세요",
+    "slicesPreviewTitle": "분할 미리보기 (각 카드를 눌러 1080×1350 PNG 저장)",
+    "secRoll": "필름 샘플 / 로컬 사진",
+    "secFrameStyle": "프레임 스타일",
+    "frameLeica": "라이카 화이트",
+    "framePolaroid": "폴라로이드 와이드",
+    "frameDark": "암실 갤러리",
+    "frameGlass": "프로스트 글라스",
+    "secRatio": "출력 비율",
+    "ratioAuto": "원본 비율",
+    "secPages": "IG 4:5 장수",
+    "pages2": "2장 (8:5)",
+    "pages3": "3장 (12:5)",
+    "secCarouselBg": "배경 스타일",
+    "bgBleed": "풀 블리드",
+    "bgPaper": "페이퍼 매트",
+    "bgDark": "다크 매트",
+    "secCompose": "구도 미세조정",
+    "resetCompose": "초기화",
+    "lblPanX": "수평 위치 (X)",
+    "lblZoom": "확대 배율",
+    "secAccent": "시그니처 컬러 바",
+    "accentNone": "없음",
+    "accentLeica": "라이카 레드",
+    "accentHasselblad": "핫셀 오렌지",
+    "accentFuji": "후지 그린",
+    "secExifData": "EXIF 정보 편집",
+    "lblCamera": "카메라 모델",
+    "lblFocal": "초점거리",
+    "lblAperture": "조리개",
+    "lblShutter": "셔터",
+    "lblLocation": "위치 / 캡션",
+    "lblDate": "날짜 스탬프",
+    "secFilmLook": "필름 질감",
+    "resetLook": "초기화",
+    "lblGrain": "입자 강도",
+    "lblVignette": "비네팅",
+    "secDetails": "표시 옵션",
+    "togExif": "EXIF 바 표시",
+    "togLocation": "위치 표시",
+    "togDate": "주황 날짜 스탬프",
+    "togArchive": "아카이브 서명 표시",
+    "togGuides": "빨간 점선 가이드 표시",
+    "exportExif": "고화질 PNG 저장",
+    "exportCarousel": "전체 슬라이드 저장",
+    "batchExport": "일괄 ({n})",
+    "exporting": "내보내는 중…",
+    "exportMeta": "100% 브라우저 로컬 처리 · 무압축·무워터마크",
+    "toastDownloaded": "고화질 프레임 PNG를 저장했습니다!",
+    "toastSliceDl": "슬라이드 {n} (1080×1350) 저장 완료!",
+    "toastAllSlices": "{n}장 연속 슬라이드를 모두 저장했습니다!",
+    "toastBatchExport": "{n}장 프레임 PNG를 일괄 저장했습니다!",
+    "toastBatchLoaded": "로컬 사진 {n}장을 불러왔습니다!",
+    "toastBatchLimit": "최대 12장까지 지원되어 앞 {n}장을 불러왔습니다.",
+    "toastClearedUploads": "업로드한 사진을 비웠습니다.",
+    "toastUploaded": "로컬 사진을 불러왔습니다!",
+    "toastUploadedExif": "EXIF와 촬영 날짜가 자동 입력되었습니다!",
+    "toastInvalidFile": "지원되는 이미지 파일을 선택하세요.",
+    "toastLinkCopied": "앱 링크를 복사했습니다!",
+    "toastLinkCopyFailed": "복사할 수 없습니다. 주소창에서 복사해 주세요.",
+    "toastShared": "공유 창을 열었습니다!",
+    "toastShareFailed": "공유를 지원하지 않아 저장 버튼을 사용해 주세요.",
+    "toastComposeReset": "구도가 중앙으로 초기화되었습니다.",
+    "igCaption": "끊김 없는 와이드 필름 파노라마. 옆으로 넘겨보세요 →",
+    "slideLabel": "슬라이드 0{n}",
+    "dlShort": "저장",
+    "myPhoto": "내 사진",
+    "samples": [
+      "교토 노을",
+      "해변 블루아워",
+      "카페 빛"
+    ],
+    "helpIntroHead": "소개: ",
+    "helpIntroBody": "설치 없이 브라우저에서 바로 EXIF 필름 아카이브 프레임과 IG 4:5 연속 2~3장 캐러셀을 제작할 수 있습니다.",
+    "helpExifHead": "자동 EXIF & 질감: ",
+    "helpExifBody": "JPEG 업로드 시 모델, 초점거리, 조리개, 셔터, ISO, 날짜를 로컬에서 자동 추출합니다. 라이카/핫셀블라드/후지 컬러 바, 주황 날짜 스탬프, 그레인, 비네팅을 자유롭게 조절하세요.",
+    "helpBatchHead": "일괄 프레임 적용: ",
+    "helpBatchBody": "최대 12장을 한 번에 선택하거나 끌어놓아 사진별 EXIF를 유지한 채 같은 스타일로 일괄 저장할 수 있습니다.",
+    "helpCarouselHead": "IG 연속 분할: ",
+    "helpCarouselBody": "빨간 점선을 피해 드래그로 구도를 잡고 스마트폰 프레임에서 스와이프를 확인한 뒤 1080×1350 PNG를 저장하세요.",
+    "helpPrivacyHead": "개인정보 보호: ",
+    "helpPrivacyBody": "사진은 기기 밖으로 전송되지 않으며 GPS 정보는 프레임에 표시되지 않습니다. Canvas 재인코딩으로 원본 메타데이터도 제거됩니다."
+  },
+  "es": {
+    "appName": "FilmCarousel Marcos EXIF",
+    "pageTitle": "FilmCarousel — Marcos EXIF y carrusel continuo IG 4:5",
+    "modeExif": "Marco EXIF",
+    "modeCarousel": "Divisor IG continuo",
+    "statusExifMode": "Marco de archivo EXIF",
+    "statusCarouselMode": "IG 4:5 × {n} continuo",
+    "uploadBtn": "Subir foto",
+    "clearUploads": "Limpiar",
+    "dropPrompt": "Suelta tus fotos para cargarlas localmente",
+    "tabCrop": "Lienzo de recorte",
+    "tabIg": "Vista IG deslizable",
+    "panHint": "Arrastra horizontalmente para encuadrar · Las líneas rojas marcan cortes IG 4:5",
+    "exifDropHint": "Sube, arrastra o pega (Ctrl+V / ⌘V) una o varias fotos — JPEG lee EXIF y fecha automáticamente",
+    "igSwipeTip": "Desliza o usa las flechas para probar la transición continua",
+    "slicesPreviewTitle": "Salidas divididas (pulsa cada tarjeta para bajar 1080×1350 PNG)",
+    "secRoll": "Muestras / Fotos locales",
+    "secFrameStyle": "Estilo de marco",
+    "frameLeica": "Archivo Leica",
+    "framePolaroid": "Polaroid ancho",
+    "frameDark": "Galería oscura",
+    "frameGlass": "Cristal esmerilado",
+    "secRatio": "Relación de aspecto",
+    "ratioAuto": "Original",
+    "secPages": "N.º de diapositivas IG 4:5",
+    "pages2": "2 hojas (8:5)",
+    "pages3": "3 hojas (12:5)",
+    "secCarouselBg": "Fondo del lienzo",
+    "bgBleed": "Sangrado completo",
+    "bgPaper": "Margen papel",
+    "bgDark": "Margen oscuro",
+    "secCompose": "Composición",
+    "resetCompose": "Restablecer",
+    "lblPanX": "Desplazamiento (X)",
+    "lblZoom": "Zoom",
+    "secAccent": "Barra de color distintiva",
+    "accentNone": "Ninguna",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "Metadatos EXIF",
+    "lblCamera": "Cámara",
+    "lblFocal": "Focal",
+    "lblAperture": "Apertura",
+    "lblShutter": "Velocidad",
+    "lblLocation": "Lugar / Nota",
+    "lblDate": "Sello de fecha",
+    "secFilmLook": "Textura analógica",
+    "resetLook": "Restablecer",
+    "lblGrain": "Grano",
+    "lblVignette": "Viñeta",
+    "secDetails": "Opciones visuales",
+    "togExif": "Mostrar barra EXIF",
+    "togLocation": "Mostrar lugar",
+    "togDate": "Fecha naranja analógica",
+    "togArchive": "Mostrar firma de archivo",
+    "togGuides": "Mostrar guías rojas",
+    "exportExif": "Exportar PNG HD",
+    "exportCarousel": "Descargar todas",
+    "batchExport": "Lote ({n})",
+    "exporting": "Exportando…",
+    "exportMeta": "100% local en Canvas · Sin compresión ni marcas",
+    "toastDownloaded": "¡PNG en alta resolución exportado!",
+    "toastSliceDl": "¡Diapositiva {n} (1080×1350) descargada!",
+    "toastAllSlices": "¡{n} diapositivas exportadas!",
+    "toastBatchExport": "¡{n} PNG exportados por lotes!",
+    "toastBatchLoaded": "{n} fotos cargadas para enmarcar por lotes.",
+    "toastBatchLimit": "Máximo 12 fotos por lote; cargadas {n}.",
+    "toastClearedUploads": "Fotos subidas eliminadas.",
+    "toastUploaded": "Foto local cargada y lista.",
+    "toastUploadedExif": "¡Foto cargada con EXIF y fecha automáticos!",
+    "toastInvalidFile": "Selecciona un archivo de imagen válido.",
+    "toastLinkCopied": "¡Enlace copiado!",
+    "toastLinkCopyFailed": "No se pudo copiar. Cópialo desde la barra.",
+    "toastShared": "¡Compartido!",
+    "toastShareFailed": "Compartir no disponible; usa Descargar.",
+    "toastComposeReset": "Encuadre centrado.",
+    "igCaption": "Panorámica analógica continua. Desliza →",
+    "slideLabel": "Hoja 0{n}",
+    "dlShort": "Guardar",
+    "myPhoto": "Mi foto",
+    "samples": [
+      "Atardecer Kioto",
+      "Hora azul",
+      "Luz café"
+    ],
+    "helpIntroHead": "Qué hace: ",
+    "helpIntroBody": "Convierte tus fotos en marcos EXIF de archivo o carruseles continuos IG 4:5 de 2 o 3 hojas directo en tu navegador.",
+    "helpExifHead": "EXIF y estética: ",
+    "helpExifBody": "Al subir JPEG lee localmente cámara, focal, apertura, obturación, ISO y fecha. Añade barras Leica/Hasselblad/Fujifilm, fecha naranja, grano y viñeta.",
+    "helpBatchHead": "Enmarcado por lotes: ",
+    "helpBatchBody": "Carga hasta 12 fotos a la vez conservando el EXIF de cada una y expórtalas en secuencia con el mismo estilo.",
+    "helpCarouselHead": "Divisor continuo IG: ",
+    "helpCarouselBody": "Arrastra el lienzo para evitar cortar rostros en las líneas rojas, prueba el deslizamiento y guarda PNG de 1080×1350.",
+    "helpPrivacyHead": "Privacidad: ",
+    "helpPrivacyBody": "Tus fotos nunca salen del dispositivo. No se imprime GPS y Canvas elimina los metadatos originales al exportar."
+  },
+  "pt": {
+    "appName": "FilmCarousel Molduras EXIF",
+    "pageTitle": "FilmCarousel — Molduras EXIF e carrossel contínuo IG 4:5",
+    "modeExif": "Moldura EXIF",
+    "modeCarousel": "Divisor IG contínuo",
+    "statusExifMode": "Moldura de arquivo EXIF",
+    "statusCarouselMode": "IG 4:5 × {n} contínuo",
+    "uploadBtn": "Enviar foto",
+    "clearUploads": "Limpar",
+    "dropPrompt": "Solte fotos para carregar localmente",
+    "tabCrop": "Tela de corte",
+    "tabIg": "Prévia IG",
+    "panHint": "Arraste na horizontal para enquadrar · Linhas vermelhas indicam cortes IG 4:5",
+    "exifDropHint": "Envie, arraste ou cole (Ctrl+V / ⌘V) fotos locais — JPEG preenche EXIF e data automaticamente",
+    "igSwipeTip": "Deslize ou toque nas setas para ver a transição contínua",
+    "slicesPreviewTitle": "Saídas divididas (toque em cada cartão para baixar 1080×1350 PNG)",
+    "secRoll": "Amostras / Fotos locais",
+    "secFrameStyle": "Estilo de moldura",
+    "frameLeica": "Arquivo Leica",
+    "framePolaroid": "Polaroid larga",
+    "frameDark": "Galeria escura",
+    "frameGlass": "Vidro fosco",
+    "secRatio": "Proporção de saída",
+    "ratioAuto": "Original",
+    "secPages": "Slides IG 4:5",
+    "pages2": "2 slides (8:5)",
+    "pages3": "3 slides (12:5)",
+    "secCarouselBg": "Fundo",
+    "bgBleed": "Sangria total",
+    "bgPaper": "Papel branco",
+    "bgDark": "Fundo escuro",
+    "secCompose": "Composição",
+    "resetCompose": "Redefinir",
+    "lblPanX": "Posição horizontal (X)",
+    "lblZoom": "Zoom",
+    "secAccent": "Barra de cor",
+    "accentNone": "Nenhuma",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "Metadados EXIF",
+    "lblCamera": "Câmera",
+    "lblFocal": "Focal",
+    "lblAperture": "Abertura",
+    "lblShutter": "Obturador",
+    "lblLocation": "Local / Legenda",
+    "lblDate": "Carimbo de data",
+    "secFilmLook": "Textura de filme",
+    "resetLook": "Redefinir",
+    "lblGrain": "Granulação",
+    "lblVignette": "Vinheta",
+    "secDetails": "Opções de exibição",
+    "togExif": "Mostrar barra EXIF",
+    "togLocation": "Mostrar local",
+    "togDate": "Data laranja de filme",
+    "togArchive": "Mostrar assinatura",
+    "togGuides": "Mostrar guias vermelhas",
+    "exportExif": "Exportar PNG HD",
+    "exportCarousel": "Baixar todos",
+    "batchExport": "Lote ({n})",
+    "exporting": "Exportando…",
+    "exportMeta": "100% local no navegador · Sem compressão ou marca d’água",
+    "toastDownloaded": "PNG em alta resolução salvo!",
+    "toastSliceDl": "Slide {n} (1080×1350) baixado!",
+    "toastAllSlices": "{n} slides contínuos exportados!",
+    "toastBatchExport": "{n} molduras exportadas em lote!",
+    "toastBatchLoaded": "{n} fotos carregadas para lote!",
+    "toastBatchLimit": "Limite de 12 fotos; carregadas as primeiras {n}.",
+    "toastClearedUploads": "Fotos enviadas removidas.",
+    "toastUploaded": "Foto carregada localmente!",
+    "toastUploadedExif": "Foto carregada com EXIF e data preenchidos!",
+    "toastInvalidFile": "Selecione um arquivo de imagem válido.",
+    "toastLinkCopied": "Link copiado!",
+    "toastLinkCopyFailed": "Não foi possível copiar. Copie da barra de endereço.",
+    "toastShared": "Compartilhado!",
+    "toastShareFailed": "Compartilhamento indisponível; use Baixar.",
+    "toastComposeReset": "Enquadramento centralizado.",
+    "igCaption": "Panorama analógico contínuo. Deslize para o lado →",
+    "slideLabel": "Slide 0{n}",
+    "dlShort": "Salvar",
+    "myPhoto": "Minha foto",
+    "samples": [
+      "Quioto entardecer",
+      "Hora azul",
+      "Luz café"
+    ],
+    "helpIntroHead": "O que faz: ",
+    "helpIntroBody": "Transforme fotos em molduras EXIF ou carrosséis IG 4:5 contínuos de 2 ou 3 slides direto no navegador.",
+    "helpExifHead": "EXIF e textura: ",
+    "helpExifBody": "Arquivos JPEG preenchem câmera, focal, abertura, obturador, ISO e data localmente. Ajuste barras Leica/Hasselblad/Fujifilm, data laranja, grão e vinheta.",
+    "helpBatchHead": "Moldura em lote: ",
+    "helpBatchBody": "Envie até 12 fotos mantendo o EXIF individual de cada uma e exporte todas em sequência com o mesmo visual.",
+    "helpCarouselHead": "Divisor IG contínuo: ",
+    "helpCarouselBody": "Arraste a imagem para evitar cortes sobre rostos, teste no simulador e baixe cada PNG 1080×1350.",
+    "helpPrivacyHead": "Privacidade: ",
+    "helpPrivacyBody": "As fotos nunca saem do aparelho. GPS nunca vai para a moldura e o Canvas remove metadados originais ao exportar."
+  },
+  "fr": {
+    "appName": "FilmCarousel Cadres EXIF",
+    "pageTitle": "FilmCarousel — Cadres EXIF et carrousel continu IG 4:5",
+    "modeExif": "Cadre EXIF",
+    "modeCarousel": "Découpe IG continue",
+    "statusExifMode": "Cadre d’archive EXIF",
+    "statusCarouselMode": "IG 4:5 × {n} continu",
+    "uploadBtn": "Importer",
+    "clearUploads": "Effacer",
+    "dropPrompt": "Déposez vos photos pour les charger localement",
+    "tabCrop": "Cadrage",
+    "tabIg": "Aperçu IG",
+    "panHint": "Glissez horizontalement pour cadrer · Les pointillés rouges indiquent les coupes IG 4:5",
+    "exifDropHint": "Importez, déposez ou collez (Ctrl+V / ⌘V) une ou plusieurs photos — EXIF et date JPEG lus localement",
+    "igSwipeTip": "Glissez ou touchez les flèches pour tester le panorama continu",
+    "slicesPreviewTitle": "Découpes prêtes (cliquez pour enregistrer 1080×1350 PNG)",
+    "secRoll": "Exemples / Photos locales",
+    "secFrameStyle": "Style de cadre",
+    "frameLeica": "Archive Leica",
+    "framePolaroid": "Polaroid large",
+    "frameDark": "Galerie sombre",
+    "frameGlass": "Verre dépoli",
+    "secRatio": "Format de sortie",
+    "ratioAuto": "Original",
+    "secPages": "Nombre de vues IG 4:5",
+    "pages2": "2 vues (8:5)",
+    "pages3": "3 vues (12:5)",
+    "secCarouselBg": "Arrière-plan",
+    "bgBleed": "Plein bord",
+    "bgPaper": "Marge papier",
+    "bgDark": "Marge sombre",
+    "secCompose": "Cadrage",
+    "resetCompose": "Réinitialiser",
+    "lblPanX": "Position (X)",
+    "lblZoom": "Zoom",
+    "secAccent": "Barre signature",
+    "accentNone": "Aucune",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "Métadonnées EXIF",
+    "lblCamera": "Appareil",
+    "lblFocal": "Focale",
+    "lblAperture": "Ouverture",
+    "lblShutter": "Vitesse",
+    "lblLocation": "Lieu / Légende",
+    "lblDate": "Date argentique",
+    "secFilmLook": "Texture argentique",
+    "resetLook": "Réinitialiser",
+    "lblGrain": "Grain",
+    "lblVignette": "Vignettage",
+    "secDetails": "Affichage",
+    "togExif": "Afficher la barre EXIF",
+    "togLocation": "Afficher le lieu",
+    "togDate": "Date orange argentique",
+    "togArchive": "Afficher la signature",
+    "togGuides": "Afficher les repères rouges",
+    "exportExif": "Exporter PNG HD",
+    "exportCarousel": "Tout télécharger",
+    "batchExport": "Lot ({n})",
+    "exporting": "Export…",
+    "exportMeta": "100% local dans le navigateur · Sans compression",
+    "toastDownloaded": "PNG haute résolution exporté !",
+    "toastSliceDl": "Vue {n} (1080×1350) téléchargée !",
+    "toastAllSlices": "{n} vues continues exportées !",
+    "toastBatchExport": "{n} cadres PNG exportés par lot !",
+    "toastBatchLoaded": "{n} photos chargées pour le lot !",
+    "toastBatchLimit": "12 photos max par lot ; {n} chargées.",
+    "toastClearedUploads": "Photos importées effacées.",
+    "toastUploaded": "Photo chargée localement !",
+    "toastUploadedExif": "Photo chargée avec EXIF et date auto !",
+    "toastInvalidFile": "Veuillez choisir une image valide.",
+    "toastLinkCopied": "Lien copié !",
+    "toastLinkCopyFailed": "Copie impossible. Utilisez la barre d’adresse.",
+    "toastShared": "Partagé !",
+    "toastShareFailed": "Partage indisponible, utilisez Télécharger.",
+    "toastComposeReset": "Cadrage recentré.",
+    "igCaption": "Panorama argentique sans coupure. Glissez →",
+    "slideLabel": "Vue 0{n}",
+    "dlShort": "Enreg.",
+    "myPhoto": "Ma photo",
+    "samples": [
+      "Crépuscule Kyoto",
+      "Heure bleue",
+      "Lumière café"
+    ],
+    "helpIntroHead": "Utilité : ",
+    "helpIntroBody": "Créez des cadres photo EXIF ou des carrousels IG 4:5 continus en 2 ou 3 vues directement dans votre navigateur.",
+    "helpExifHead": "EXIF & rendu film : ",
+    "helpExifBody": "Les JPEG renseignent appareil, focale, ouverture, vitesse, ISO et date en local. Choisissez Leica, Hasselblad ou Fujifilm, date orange, grain et vignettage.",
+    "helpBatchHead": "Traitement par lot : ",
+    "helpBatchBody": "Importez jusqu’à 12 photos avec leurs EXIF propres et exportez-les toutes en série avec le même cadre.",
+    "helpCarouselHead": "Découpe IG : ",
+    "helpCarouselBody": "Glissez l’image pour éviter les coupes rouges sur les visages, prévisualisez et téléchargez en 1080×1350 PNG.",
+    "helpPrivacyHead": "Confidentialité : ",
+    "helpPrivacyBody": "Vos photos ne quittent jamais l’appareil. Aucune donnée GPS n’est affichée et l’export Canvas retire les métadonnées d’origine."
+  },
+  "de": {
+    "appName": "FilmCarousel Filmrahmen",
+    "pageTitle": "FilmCarousel — EXIF-Filmrahmen & nahtlose IG 4:5-Slides",
+    "modeExif": "EXIF-Filmrahmen",
+    "modeCarousel": "IG-Panorama-Schnitt",
+    "statusExifMode": "EXIF-Archivrahmen",
+    "statusCarouselMode": "IG 4:5 × {n} nahtlos",
+    "uploadBtn": "Foto laden",
+    "clearUploads": "Leeren",
+    "dropPrompt": "Fotos hier ablegen (nur lokal)",
+    "tabCrop": "Zuschnitt",
+    "tabIg": "IG-Vorschau",
+    "panHint": "Horizontal ziehen zum Ausrichten · Rote Linien zeigen IG-4:5-Schnitte",
+    "exifDropHint": "Ein oder mehrere Fotos wählen, ablegen oder einfügen (Strg+V / ⌘V) — JPEG-EXIF & Datum automatisch",
+    "igSwipeTip": "Wischen oder Pfeile nutzen für den nahtlosen Übergang",
+    "slicesPreviewTitle": "Schnittvorschau (Klick lädt 1080×1350 PNG)",
+    "secRoll": "Beispiele / Eigene Fotos",
+    "secFrameStyle": "Rahmenstil",
+    "frameLeica": "Leica Archiv",
+    "framePolaroid": "Polaroid Breit",
+    "frameDark": "Dunkelkammer",
+    "frameGlass": "Milchglas",
+    "secRatio": "Seitenverhältnis",
+    "ratioAuto": "Original",
+    "secPages": "IG 4:5-Seiten",
+    "pages2": "2 Seiten (8:5)",
+    "pages3": "3 Seiten (12:5)",
+    "secCarouselBg": "Hintergrund",
+    "bgBleed": "Randlos",
+    "bgPaper": "Papier-Rand",
+    "bgDark": "Dunkler Rand",
+    "secCompose": "Bildausschnitt",
+    "resetCompose": "Zurücksetzen",
+    "lblPanX": "Versatz (X)",
+    "lblZoom": "Zoom",
+    "secAccent": "Akzentstreifen",
+    "accentNone": "Keiner",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "EXIF-Daten",
+    "lblCamera": "Kamera",
+    "lblFocal": "Brennweite",
+    "lblAperture": "Blende",
+    "lblShutter": "Zeit",
+    "lblLocation": "Ort / Titel",
+    "lblDate": "Datumsstempel",
+    "secFilmLook": "Filmtextur",
+    "resetLook": "Zurücksetzen",
+    "lblGrain": "Körnung",
+    "lblVignette": "Vignette",
+    "secDetails": "Anzeigeoptionen",
+    "togExif": "EXIF-Leiste zeigen",
+    "togLocation": "Ort zeigen",
+    "togDate": "Oranger Datumsstempel",
+    "togArchive": "Archivsignatur zeigen",
+    "togGuides": "Rote Schnittlinien zeigen",
+    "exportExif": "PNG speichern",
+    "exportCarousel": "Alle laden",
+    "batchExport": "Stapel ({n})",
+    "exporting": "Exportiert…",
+    "exportMeta": "100 % lokal im Browser · Verlustfrei ohne Wasserzeichen",
+    "toastDownloaded": "Hochauflösendes PNG gespeichert!",
+    "toastSliceDl": "Seite {n} (1080×1350) gespeichert!",
+    "toastAllSlices": "Alle {n} Slides gespeichert!",
+    "toastBatchExport": "{n} gerahmte PNGs exportiert!",
+    "toastBatchLoaded": "{n} Fotos für Stapel geladen!",
+    "toastBatchLimit": "Maximal 12 Fotos; erste {n} geladen.",
+    "toastClearedUploads": "Hochgeladene Fotos entfernt.",
+    "toastUploaded": "Foto lokal geladen!",
+    "toastUploadedExif": "EXIF & Datum automatisch übernommen!",
+    "toastInvalidFile": "Bitte eine gültige Bilddatei wählen.",
+    "toastLinkCopied": "Link kopiert!",
+    "toastLinkCopyFailed": "Kopieren fehlgeschlagen. Bitte aus der Adressleiste kopieren.",
+    "toastShared": "Geteilt!",
+    "toastShareFailed": "Teilen nicht verfügbar — bitte Download nutzen.",
+    "toastComposeReset": "Ausschnitt zentriert.",
+    "igCaption": "Nahtloses Film-Panorama. Wischen →",
+    "slideLabel": "Seite 0{n}",
+    "dlShort": "Laden",
+    "myPhoto": "Mein Foto",
+    "samples": [
+      "Kyoto Abend",
+      "Blaue Stunde",
+      "Café-Licht"
+    ],
+    "helpIntroHead": "Funktion: ",
+    "helpIntroBody": "Erstellt direkt im Browser EXIF-Filmrahmen oder nahtlose 2-/3-seitige Instagram-4:5-Karussells.",
+    "helpExifHead": "Auto-EXIF & Look: ",
+    "helpExifBody": "JPEG-Uploads lesen Kamera, Brennweite, Blende, Zeit, ISO und Datum lokal aus. Leica/Hasselblad/Fujifilm-Akzente, oranger Stempel, Körnung & Vignette sind direkt anpassbar.",
+    "helpBatchHead": "Stapelrahmen: ",
+    "helpBatchBody": "Bis zu 12 Fotos gleichzeitig laden, individuelle EXIF behalten und nacheinander im selben Stil exportieren.",
+    "helpCarouselHead": "IG-Schnitt: ",
+    "helpCarouselBody": "Motiv direkt verschieben, Übergang im Handy-Rahmen prüfen und 1080×1350 PNGs speichern.",
+    "helpPrivacyHead": "Datenschutz: ",
+    "helpPrivacyBody": "Fotos verlassen das Gerät nie. GPS wird nicht angezeigt; Canvas entfernt Original-Metadaten beim Export."
+  },
+  "it": {
+    "appName": "FilmCarousel Cornici EXIF",
+    "pageTitle": "FilmCarousel — Cornici EXIF e carosello continuo IG 4:5",
+    "modeExif": "Cornice EXIF",
+    "modeCarousel": "Taglio IG continuo",
+    "statusExifMode": "Cornice d’archivio EXIF",
+    "statusCarouselMode": "IG 4:5 × {n} continuo",
+    "uploadBtn": "Carica foto",
+    "clearUploads": "Svuota",
+    "dropPrompt": "Rilascia qui le foto locali",
+    "tabCrop": "Ritaglio",
+    "tabIg": "Anteprima IG",
+    "panHint": "Trascina in orizzontale per inquadrare · Le linee rosse segnano i tagli IG 4:5",
+    "exifDropHint": "Carica, trascina o incolla (Ctrl+V / ⌘V) più foto — JPEG legge EXIF e data in locale",
+    "igSwipeTip": "Scorri o usa le frecce per provare il panorama continuo",
+    "slicesPreviewTitle": "Anteprime tagli (clic per scaricare 1080×1350 PNG)",
+    "secRoll": "Campioni / Foto locali",
+    "secFrameStyle": "Stile cornice",
+    "frameLeica": "Archivio Leica",
+    "framePolaroid": "Polaroid ampia",
+    "frameDark": "Camera oscura",
+    "frameGlass": "Vetro satinato",
+    "secRatio": "Proporzioni",
+    "ratioAuto": "Originale",
+    "secPages": "Slide IG 4:5",
+    "pages2": "2 slide (8:5)",
+    "pages3": "3 slide (12:5)",
+    "secCarouselBg": "Sfondo",
+    "bgBleed": "Pieno bordo",
+    "bgPaper": "Bordo carta",
+    "bgDark": "Bordo scuro",
+    "secCompose": "Inquadratura",
+    "resetCompose": "Ripristina",
+    "lblPanX": "Posizione (X)",
+    "lblZoom": "Zoom",
+    "secAccent": "Barra colore",
+    "accentNone": "Nessuna",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "Dati EXIF",
+    "lblCamera": "Fotocamera",
+    "lblFocal": "Focale",
+    "lblAperture": "Apertura",
+    "lblShutter": "Tempo",
+    "lblLocation": "Luogo / Didascalia",
+    "lblDate": "Data analogica",
+    "secFilmLook": "Grana e vignetta",
+    "resetLook": "Ripristina",
+    "lblGrain": "Grana",
+    "lblVignette": "Vignettatura",
+    "secDetails": "Opzioni visive",
+    "togExif": "Mostra barra EXIF",
+    "togLocation": "Mostra luogo",
+    "togDate": "Data arancione analogica",
+    "togArchive": "Mostra firma archivio",
+    "togGuides": "Mostra guide rosse",
+    "exportExif": "Esporta PNG HD",
+    "exportCarousel": "Scarica tutte",
+    "batchExport": "Lotto ({n})",
+    "exporting": "Esportazione…",
+    "exportMeta": "100% locale nel browser · Senza compressione",
+    "toastDownloaded": "PNG alta risoluzione salvato!",
+    "toastSliceDl": "Slide {n} (1080×1350) scaricata!",
+    "toastAllSlices": "{n} slide esportate!",
+    "toastBatchExport": "{n} cornici esportate in blocco!",
+    "toastBatchLoaded": "{n} foto pronte per il lotto!",
+    "toastBatchLimit": "Massimo 12 foto; caricate le prime {n}.",
+    "toastClearedUploads": "Foto caricate rimosse.",
+    "toastUploaded": "Foto locale caricata!",
+    "toastUploadedExif": "Foto caricata con EXIF e data auto!",
+    "toastInvalidFile": "Seleziona un’immagine valida.",
+    "toastLinkCopied": "Link copiato!",
+    "toastLinkCopyFailed": "Impossibile copiare. Usa la barra indirizzi.",
+    "toastShared": "Condiviso!",
+    "toastShareFailed": "Condivisione non disponibile; usa Scarica.",
+    "toastComposeReset": "Inquadratura centrata.",
+    "igCaption": "Panorama pellicola senza giunte. Scorri →",
+    "slideLabel": "Slide 0{n}",
+    "dlShort": "Salva",
+    "myPhoto": "La mia foto",
+    "samples": [
+      "Crepuscolo Kyoto",
+      "Ora blu",
+      "Luce caffè"
+    ],
+    "helpIntroHead": "A cosa serve: ",
+    "helpIntroBody": "Crea cornici EXIF o caroselli IG 4:5 continui a 2 o 3 slide direttamente nel browser.",
+    "helpExifHead": "EXIF e stile: ",
+    "helpExifBody": "Dai file JPEG estrae in locale modello, focale, apertura, tempo, ISO e data. Personalizza barre Leica/Hasselblad/Fujifilm, data arancione, grana e vignettatura.",
+    "helpBatchHead": "Esportazione in blocco: ",
+    "helpBatchBody": "Carica fino a 12 foto mantenendo gli EXIF di ciascuna ed esportale in sequenza con lo stesso stile.",
+    "helpCarouselHead": "Taglio IG continuo: ",
+    "helpCarouselBody": "Trascina per evitare tagli sui volti, controlla lo scorrimento e salva PNG 1080×1350.",
+    "helpPrivacyHead": "Privacy: ",
+    "helpPrivacyBody": "Le foto non lasciano mai il dispositivo. Nessun GPS e i metadati originali vengono rimossi al salvataggio."
+  },
+  "ru": {
+    "appName": "FilmCarousel Плёночные рамки",
+    "pageTitle": "FilmCarousel — Рамки EXIF и бесшовная карусель IG 4:5",
+    "modeExif": "Рамка EXIF",
+    "modeCarousel": "Карусель IG 4:5",
+    "statusExifMode": "Архивная рамка EXIF",
+    "statusCarouselMode": "IG 4:5 × {n} без швов",
+    "uploadBtn": "Загрузить",
+    "clearUploads": "Очистить",
+    "dropPrompt": "Перетащите фото (локально)",
+    "tabCrop": "Кадрирование",
+    "tabIg": "Превью IG",
+    "panHint": "Тяните фото по горизонтали · Красный пунктир — линии разреза IG 4:5",
+    "exifDropHint": "Выберите, перетащите или вставьте (Ctrl+V / ⌘V) фото — EXIF и дата JPEG читаются локально",
+    "igSwipeTip": "Листайте или жмите стрелки для проверки стыка",
+    "slicesPreviewTitle": "Готовые слайды (нажмите для сохранения 1080×1350 PNG)",
+    "secRoll": "Примеры / Мои фото",
+    "secFrameStyle": "Стиль рамки",
+    "frameLeica": "Архив Leica",
+    "framePolaroid": "Широкий Polaroid",
+    "frameDark": "Тёмная галерея",
+    "frameGlass": "Матовое стекло",
+    "secRatio": "Пропорции",
+    "ratioAuto": "Оригинал",
+    "secPages": "Слайдов IG 4:5",
+    "pages2": "2 слайда (8:5)",
+    "pages3": "3 слайда (12:5)",
+    "secCarouselBg": "Фон полотна",
+    "bgBleed": "В край",
+    "bgPaper": "Белые поля",
+    "bgDark": "Тёмные поля",
+    "secCompose": "Композиция",
+    "resetCompose": "Сброс",
+    "lblPanX": "Сдвиг (X)",
+    "lblZoom": "Масштаб",
+    "secAccent": "Цветная метка",
+    "accentNone": "Нет",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "Данные EXIF",
+    "lblCamera": "Камера",
+    "lblFocal": "Фокусное",
+    "lblAperture": "Диафрагма",
+    "lblShutter": "Выдержка",
+    "lblLocation": "Место / Подпись",
+    "lblDate": "Штамп даты",
+    "secFilmLook": "Фактура плёнки",
+    "resetLook": "Сброс",
+    "lblGrain": "Зерно",
+    "lblVignette": "Виньетка",
+    "secDetails": "Отображение",
+    "togExif": "Показать панель EXIF",
+    "togLocation": "Показать место",
+    "togDate": "Оранжевая дата",
+    "togArchive": "Архивная подпись",
+    "togGuides": "Красные линии разреза",
+    "exportExif": "Сохранить PNG",
+    "exportCarousel": "Скачать все",
+    "batchExport": "Пакет ({n})",
+    "exporting": "Экспорт…",
+    "exportMeta": "100% локально в браузере · Без сжатия",
+    "toastDownloaded": "PNG высокого качества сохранён!",
+    "toastSliceDl": "Слайд {n} (1080×1350) сохранён!",
+    "toastAllSlices": "Экспортированы все {n} слайдов!",
+    "toastBatchExport": "Сохранено {n} фото в рамках!",
+    "toastBatchLoaded": "Загружено {n} фото для пакета!",
+    "toastBatchLimit": "Максимум 12 фото; загружены первые {n}.",
+    "toastClearedUploads": "Загруженные фото удалены.",
+    "toastUploaded": "Фото загружено локально!",
+    "toastUploadedExif": "EXIF и дата подставлены автоматически!",
+    "toastInvalidFile": "Выберите поддерживаемый файл изображения.",
+    "toastLinkCopied": "Ссылка скопирована!",
+    "toastLinkCopyFailed": "Не удалось скопировать. Скопируйте из адресной строки.",
+    "toastShared": "Отправлено!",
+    "toastShareFailed": "Функция недоступна — используйте кнопку загрузки.",
+    "toastComposeReset": "Кадр возвращён в центр.",
+    "igCaption": "Бесшовная плёночная панорама. Листайте →",
+    "slideLabel": "Слайд 0{n}",
+    "dlShort": "Скачать",
+    "myPhoto": "Моё фото",
+    "samples": [
+      "Закат в Киото",
+      "Синий час",
+      "Свет кафе"
+    ],
+    "helpIntroHead": "Назначение: ",
+    "helpIntroBody": "Создавайте плёночные рамки EXIF и бесшовные карусели IG 4:5 на 2–3 слайда прямо в браузере.",
+    "helpExifHead": "Авто-EXIF и фактура: ",
+    "helpExifBody": "Из JPEG локально читаются камера, фокусное, диафрагма, выдержка, ISO и дата. Доступны акценты Leica/Hasselblad/Fujifilm, оранжевая дата, зерно и виньетка.",
+    "helpBatchHead": "Пакетная обработка: ",
+    "helpBatchBody": "Загружайте до 12 фото с сохранением EXIF каждого снимка и выгружайте их подряд в едином стиле.",
+    "helpCarouselHead": "Бесшовная карусель: ",
+    "helpCarouselBody": "Сдвигайте кадр мимо красных линий, проверьте стыки и скачивайте слайды 1080×1350 PNG.",
+    "helpPrivacyHead": "Приватность: ",
+    "helpPrivacyBody": "Фото не покидают устройство. GPS не выводится, а Canvas очищает исходные метаданные при экспорте."
+  },
+  "tr": {
+    "appName": "FilmCarousel Film Çerçevesi",
+    "pageTitle": "FilmCarousel — EXIF Film Çerçevesi ve IG Kaydırmalı Bölücü",
+    "modeExif": "EXIF Çerçeve",
+    "modeCarousel": "IG Kesintisiz Bölücü",
+    "statusExifMode": "EXIF Arşiv Çerçevesi",
+    "statusCarouselMode": "IG 4:5 × {n} Kesintisiz",
+    "uploadBtn": "Fotoğraf Yükle",
+    "clearUploads": "Temizle",
+    "dropPrompt": "Yerel yüklemek için bırakın",
+    "tabCrop": "Kırpma Tuvali",
+    "tabIg": "IG Önizleme",
+    "panHint": "Kadraj için yatay sürükleyin · Kırmızı çizgiler IG 4:5 kesim yerleridir",
+    "exifDropHint": "Bir veya daha fazla fotoğraf seçin, bırakın veya yapıştırın (Ctrl+V / ⌘V) — JPEG EXIF otomatik okunur",
+    "igSwipeTip": "Kesintisiz geçişi görmek için kaydırın veya okları kullanın",
+    "slicesPreviewTitle": "Bölünmüş Çıktılar (1080×1350 PNG için dokunun)",
+    "secRoll": "Örnekler / Yerel Fotoğraflar",
+    "secFrameStyle": "Çerçeve Stili",
+    "frameLeica": "Leica Arşiv",
+    "framePolaroid": "Geniş Polaroid",
+    "frameDark": "Karanlık Oda",
+    "frameGlass": "Buzlu Cam",
+    "secRatio": "Çıktı Oranı",
+    "ratioAuto": "Orijinal",
+    "secPages": "IG 4:5 Sayfa Sayısı",
+    "pages2": "2 Sayfa (8:5)",
+    "pages3": "3 Sayfa (12:5)",
+    "secCarouselBg": "Arka Plan",
+    "bgBleed": "Tam Taşma",
+    "bgPaper": "Kağıt Kenar",
+    "bgDark": "Koyu Kenar",
+    "secCompose": "Kadraj",
+    "resetCompose": "Sıfırla",
+    "lblPanX": "Yatay Konum (X)",
+    "lblZoom": "Yakınlaştırma",
+    "secAccent": "Renk Şeridi",
+    "accentNone": "Yok",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "EXIF Bilgileri",
+    "lblCamera": "Kamera",
+    "lblFocal": "Odak",
+    "lblAperture": "Diyafram",
+    "lblShutter": "Enstantane",
+    "lblLocation": "Konum / Not",
+    "lblDate": "Tarih Damgası",
+    "secFilmLook": "Film Dokusu",
+    "resetLook": "Sıfırla",
+    "lblGrain": "Gren",
+    "lblVignette": "Vinyet",
+    "secDetails": "Görünüm",
+    "togExif": "EXIF çubuğunu göster",
+    "togLocation": "Konumu göster",
+    "togDate": "Turuncu tarih damgası",
+    "togArchive": "Arşiv imzası",
+    "togGuides": "Kırmızı kesim çizgileri",
+    "exportExif": "PNG Dışa Aktar",
+    "exportCarousel": "Tümünü İndir",
+    "batchExport": "Toplu ({n})",
+    "exporting": "Aktarılıyor…",
+    "exportMeta": "%100 tarayıcı içi · Sıkıştırmasız, filigransız",
+    "toastDownloaded": "Yüksek çözünürlüklü PNG kaydedildi!",
+    "toastSliceDl": "Sayfa {n} (1080×1350) indirildi!",
+    "toastAllSlices": "{n} kesintisiz sayfa indirildi!",
+    "toastBatchExport": "{n} çerçeveli PNG topluca indirildi!",
+    "toastBatchLoaded": "Toplu işlem için {n} fotoğraf yüklendi!",
+    "toastBatchLimit": "En fazla 12 fotoğraf; ilk {n} yüklendi.",
+    "toastClearedUploads": "Yüklenen fotoğraflar temizlendi.",
+    "toastUploaded": "Fotoğraf yerel olarak yüklendi!",
+    "toastUploadedExif": "EXIF ve tarih otomatik dolduruldu!",
+    "toastInvalidFile": "Lütfen geçerli bir görsel seçin.",
+    "toastLinkCopied": "Bağlantı kopyalandı!",
+    "toastLinkCopyFailed": "Kopyalanamadı. Adres çubuğundan kopyalayın.",
+    "toastShared": "Paylaşıldı!",
+    "toastShareFailed": "Paylaşım yok; İndir düğmesini kullanın.",
+    "toastComposeReset": "Kadraj ortalandı.",
+    "igCaption": "Kesintisiz geniş film panoraması. Kaydırın →",
+    "slideLabel": "Slayt 0{n}",
+    "dlShort": "Kaydet",
+    "myPhoto": "Fotoğrafım",
+    "samples": [
+      "Kyoto Akşam",
+      "Mavi Saat",
+      "Kafe Işığı"
+    ],
+    "helpIntroHead": "Ne işe yarar: ",
+    "helpIntroBody": "Tarayıcınızda doğrudan EXIF film çerçeveleri veya kesintisiz 2-3 sayfalı IG 4:5 karuselleri oluşturur.",
+    "helpExifHead": "Otomatik EXIF ve doku: ",
+    "helpExifBody": "JPEG dosyalarından model, odak, diyafram, enstantane, ISO ve tarihi yerelde okur. Leica/Hasselblad/Fujifilm şeritleri, turuncu tarih, gren ve vinyet ekleyebilirsiniz.",
+    "helpBatchHead": "Toplu çerçeveleme: ",
+    "helpBatchBody": "Her fotoğrafın EXIF bilgisini koruyarak aynı anda 12 fotoğrafa kadar yükleyin ve aynı stille sırayla dışa aktarın.",
+    "helpCarouselHead": "IG Bölücü: ",
+    "helpCarouselBody": "Kırmızı çizgileri yüzlerden uzak tutmak için sürükleyin, telefon önizlemesinde kaydırıp 1080×1350 PNG kaydedin.",
+    "helpPrivacyHead": "Gizlilik: ",
+    "helpPrivacyBody": "Fotoğraflar cihazınızdan çıkmaz. GPS eklenmez ve dışa aktarımda orijinal meta veriler temizlenir."
+  },
+  "ar": {
+    "appName": "FilmCarousel إطارات الأفلام",
+    "pageTitle": "FilmCarousel — إطارات EXIF وتقطيع IG 4:5 متصل",
+    "modeExif": "إطار EXIF",
+    "modeCarousel": "تقطيع IG متصل",
+    "statusExifMode": "إطار أرشيفي EXIF",
+    "statusCarouselMode": "IG 4:5 × {n} متصل",
+    "uploadBtn": "رفع صورة",
+    "clearUploads": "مسح",
+    "dropPrompt": "أفلت الصور للتحميل محليًا",
+    "tabCrop": "لوحة القص",
+    "tabIg": "معاينة IG",
+    "panHint": "اسحب أفقيًا لضبط الكادر · الخطوط الحمراء تحدد قص IG 4:5",
+    "exifDropHint": "اختر أو أسقط أو الصق (Ctrl+V / ⌘V) صورة أو أكثر — تُقرأ بيانات JPEG EXIF والتاريخ تلقائيًا",
+    "igSwipeTip": "مرّر أو اضغط الأسهم لاختبار الانتقال السلس",
+    "slicesPreviewTitle": "الشرائح الجاهزة (انقر لحفظ 1080×1350 PNG)",
+    "secRoll": "نماذج الفيلم / محلية",
+    "secFrameStyle": "نمط الإطار",
+    "frameLeica": "أرشيف Leica",
+    "framePolaroid": "بولارويد عريض",
+    "frameDark": "غرفة مظلمة",
+    "frameGlass": "زجاج مصنفر",
+    "secRatio": "نسبة الإخراج",
+    "ratioAuto": "الأصلية",
+    "secPages": "عدد شرائح IG 4:5",
+    "pages2": "شريحتان (8:5)",
+    "pages3": "3 شرائح (12:5)",
+    "secCarouselBg": "خلفية اللوحة",
+    "bgBleed": "ملء كامل",
+    "bgPaper": "حافة ورقية",
+    "bgDark": "حافة داكنة",
+    "secCompose": "التكوين",
+    "resetCompose": "إعادة ضبط",
+    "lblPanX": "الإزاحة الأفقية (X)",
+    "lblZoom": "التكبير",
+    "secAccent": "شريط اللون المميز",
+    "accentNone": "بدون",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "بيانات EXIF",
+    "lblCamera": "الكاميرا",
+    "lblFocal": "البعد البؤري",
+    "lblAperture": "الفتحة",
+    "lblShutter": "الغالق",
+    "lblLocation": "الموقع / وصف",
+    "lblDate": "ختم التاريخ",
+    "secFilmLook": "ملمس الفيلم",
+    "resetLook": "إعادة ضبط",
+    "lblGrain": "التحبيب",
+    "lblVignette": "التظليل الطرفي",
+    "secDetails": "خيارات العرض",
+    "togExif": "إظهار شريط EXIF",
+    "togLocation": "إظهار الموقع",
+    "togDate": "ختم التاريخ البرتقالي",
+    "togArchive": "إظهار التوقيع",
+    "togGuides": "إظهار خطوط القص الحمراء",
+    "exportExif": "تصدير PNG عالي الدقة",
+    "exportCarousel": "تنزيل كل الشرائح",
+    "batchExport": "الكل ({n})",
+    "exporting": "جارٍ التصدير…",
+    "exportMeta": "معالجة محلية 100% · دون ضغط أو علامة مائية",
+    "toastDownloaded": "تم حفظ صورة PNG عالية الدقة!",
+    "toastSliceDl": "تم تنزيل الشريحة {n} (1080×1350)!",
+    "toastAllSlices": "تم تصدير جميع الشرائح ({n})!",
+    "toastBatchExport": "تم تصدير {n} صورة بإطار!",
+    "toastBatchLoaded": "تم تحميل {n} صور للدفعة!",
+    "toastBatchLimit": "الحد الأقصى 12 صورة؛ تم تحميل أول {n}.",
+    "toastClearedUploads": "تم مسح الصور المرفوعة.",
+    "toastUploaded": "تم تحميل الصورة محليًا!",
+    "toastUploadedExif": "تمت تعبئة EXIF والتاريخ تلقائيًا!",
+    "toastInvalidFile": "يرجى اختيار ملف صورة صالح.",
+    "toastLinkCopied": "تم نسخ الرابط!",
+    "toastLinkCopyFailed": "تعذّر النسخ. انسخه من شريط العنوان.",
+    "toastShared": "تمت المشاركة!",
+    "toastShareFailed": "المشاركة غير متاحة — استخدم زر التنزيل.",
+    "toastComposeReset": "تم توسيط التكوين.",
+    "igCaption": "بانوراما فيلم عريضة متصلة. اسحب ←",
+    "slideLabel": "شريحة 0{n}",
+    "dlShort": "حفظ",
+    "myPhoto": "صورتي",
+    "samples": [
+      "غسق كيوتو",
+      "الساعة الزرقاء",
+      "ضوء المقهى"
+    ],
+    "helpIntroHead": "الوظيفة: ",
+    "helpIntroBody": "حوّل صورك إلى إطارات EXIF أرشيفية أو منشورات IG 4:5 متصلة من شريحتين أو ثلاث داخل المتصفح مباشرة.",
+    "helpExifHead": "قراءة EXIF والملمس: ",
+    "helpExifBody": "تقرأ صور JPEG الكاميرا والعدسة والفتحة والغالق وISO والتاريخ محليًا. أضف ألوان Leica أو Hasselblad أو Fujifilm وختم التاريخ البرتقالي والتحبيب والتظليل.",
+    "helpBatchHead": "الإطارات الجماعية: ",
+    "helpBatchBody": "ارفع حتى 12 صورة دفعة واحدة مع احتفاظ كل صورة ببياناتها وصدّرها متتالية بنفس النمط.",
+    "helpCarouselHead": "تقطيع IG المتصل: ",
+    "helpCarouselBody": "اسحب اللوحة لتفادي قص الوجوه، عاين السحب واحفظ شرائح 1080×1350 PNG.",
+    "helpPrivacyHead": "الخصوصية: ",
+    "helpPrivacyBody": "لا تغادر صورك جهازك أبدًا. لا تُعرض بيانات GPS وتُزال البيانات الأصلية عند التصدير."
+  },
+  "hi": {
+    "appName": "FilmCarousel फ़िल्म फ़्रेम",
+    "pageTitle": "FilmCarousel — EXIF फ़िल्म फ़्रेम व IG 4:5 स्लाइसर",
+    "modeExif": "EXIF फ़िल्म फ़्रेम",
+    "modeCarousel": "IG सीमलेस स्लाइसर",
+    "statusExifMode": "EXIF आर्काइव फ़्रेम",
+    "statusCarouselMode": "IG 4:5 × {n} स्लाइस",
+    "uploadBtn": "फ़ोटो चुनें",
+    "clearUploads": "हटाएँ",
+    "dropPrompt": "लोकल लोड करने के लिए फ़ोटो छोड़ें",
+    "tabCrop": "क्रॉप कैनवास",
+    "tabIg": "IG स्वाइप प्रीव्यू",
+    "panHint": "फ्रेम सेट करने हेतु दाएँ-बाएँ खींचें · लाल रेखाएँ IG 4:5 कट दिखाती हैं",
+    "exifDropHint": "एक या अधिक फ़ोटो चुनें, छोड़ें या पेस्ट करें (Ctrl+V / ⌘V) — JPEG EXIF व तारीख़ स्वतः भरती है",
+    "igSwipeTip": "निरंतर ट्रांज़िशन देखने के लिए स्वाइप करें या तीर दबाएँ",
+    "slicesPreviewTitle": "तैयार स्लाइस (1080×1350 PNG सहेजने के लिए टैप करें)",
+    "secRoll": "नमूने / लोकल फ़ोटो",
+    "secFrameStyle": "फ़्रेम स्टाइल",
+    "frameLeica": "Leica आर्काइव",
+    "framePolaroid": "पोलरॉइड वाइड",
+    "frameDark": "डार्करूम गैलरी",
+    "frameGlass": "फ़्रॉस्टेड ग्लास",
+    "secRatio": "आउटपुट अनुपात",
+    "ratioAuto": "मूल",
+    "secPages": "IG 4:5 स्लाइड संख्या",
+    "pages2": "2 स्लाइड (8:5)",
+    "pages3": "3 स्लाइड (12:5)",
+    "secCarouselBg": "बैकड्रॉप",
+    "bgBleed": "फ़ुल ब्लीड",
+    "bgPaper": "पेपर मैट",
+    "bgDark": "डार्क मैट",
+    "secCompose": "कंपोज़िशन",
+    "resetCompose": "रीसेट",
+    "lblPanX": "क्षैतिज स्थिति (X)",
+    "lblZoom": "ज़ूम",
+    "secAccent": "सिग्नेचर रंग पट्टी",
+    "accentNone": "कोई नहीं",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "EXIF विवरण",
+    "lblCamera": "कैमरा मॉडल",
+    "lblFocal": "फ़ोकल",
+    "lblAperture": "अपर्चर",
+    "lblShutter": "शटर",
+    "lblLocation": "स्थान / कैप्शन",
+    "lblDate": "दिनांक स्टैम्प",
+    "secFilmLook": "फ़िल्म टेक्सचर",
+    "resetLook": "रीसेट",
+    "lblGrain": "ग्रेन",
+    "lblVignette": "विग्नेट",
+    "secDetails": "प्रदर्शन विकल्प",
+    "togExif": "EXIF बार दिखाएँ",
+    "togLocation": "स्थान दिखाएँ",
+    "togDate": "नारंगी दिनांक स्टैम्प",
+    "togArchive": "आर्काइव हस्ताक्षर",
+    "togGuides": "लाल कट गाइड दिखाएँ",
+    "exportExif": "PNG डाउनलोड करें",
+    "exportCarousel": "सभी स्लाइड सहेजें",
+    "batchExport": "बैच ({n})",
+    "exporting": "एक्सपोर्ट जारी…",
+    "exportMeta": "100% लोकल कैनवास · बिना संपीड़न व वॉटरमार्क",
+    "toastDownloaded": "हाई-रेज़ PNG सहेजा गया!",
+    "toastSliceDl": "स्लाइड {n} (1080×1350) सहेजी गई!",
+    "toastAllSlices": "सभी {n} स्लाइड एक्सपोर्ट हुईं!",
+    "toastBatchExport": "{n} फ़्रेम किए गए PNG एक्सपोर्ट हुए!",
+    "toastBatchLoaded": "बैच के लिए {n} फ़ोटो लोड हुईं!",
+    "toastBatchLimit": "अधिकतम 12 फ़ोटो; पहली {n} लोड की गईं।",
+    "toastClearedUploads": "अपलोड की गई फ़ोटो हटाई गईं।",
+    "toastUploaded": "लोकल फ़ोटो लोड हो गई!",
+    "toastUploadedExif": "EXIF और तारीख़ स्वतः भर दी गई!",
+    "toastInvalidFile": "कृपया समर्थित इमेज फ़ाइल चुनें।",
+    "toastLinkCopied": "लिंक कॉपी हुआ!",
+    "toastLinkCopyFailed": "कॉपी नहीं हुआ; एड्रेस बार से कॉपी करें।",
+    "toastShared": "साझा किया गया!",
+    "toastShareFailed": "साझा उपलब्ध नहीं — डाउनलोड बटन उपयोग करें।",
+    "toastComposeReset": "फ़्रेम केंद्र में रीसेट हुआ।",
+    "igCaption": "बिना जोड़ वाला वाइड फ़िल्म पैनोरमा। स्वाइप करें →",
+    "slideLabel": "स्लाइड 0{n}",
+    "dlShort": "सहेजें",
+    "myPhoto": "मेरी फ़ोटो",
+    "samples": [
+      "क्योटो शाम",
+      "ब्लू आवर",
+      "कैफ़े लाइट"
+    ],
+    "helpIntroHead": "उपयोग: ",
+    "helpIntroBody": "सीधे ब्राउज़र में EXIF फ़िल्म फ़्रेम या 2-3 स्लाइड वाला सीमलेस IG 4:5 कैरोसेल बनाएँ।",
+    "helpExifHead": "ऑटो EXIF व लुक: ",
+    "helpExifBody": "JPEG अपलोड करने पर कैमरा, फ़ोकल, अपर्चर, शटर, ISO और दिनांक लोकल में पढ़ा जाता है। Leica/Hasselblad/Fujifilm रंग पट्टी, नारंगी दिनांक, ग्रेन व विग्नेट जोड़ें।",
+    "helpBatchHead": "बैच फ़्रेमिंग: ",
+    "helpBatchBody": "एक साथ 12 फ़ोटो तक जोड़ें, हर फ़ोटो का अलग EXIF सुरक्षित रखें और एक ही स्टाइल में क्रमानुसार एक्सपोर्ट करें।",
+    "helpCarouselHead": "IG स्लाइसर: ",
+    "helpCarouselBody": "लाल रेखाओं से चेहरे बचाने हेतु ड्रैग करें, प्रीव्यू देखें और 1080×1350 PNG सहेजें।",
+    "helpPrivacyHead": "गोपनीयता: ",
+    "helpPrivacyBody": "आपकी फ़ोटो कभी डिवाइस से बाहर नहीं जाती। GPS नहीं दिखाया जाता और एक्सपोर्ट पर मूल मेटाडेटा हट जाता है।"
+  },
+  "bn": {
+    "appName": "FilmCarousel ফিল্ম ফ্রেম",
+    "pageTitle": "FilmCarousel — EXIF ফিল্ম ফ্রেম ও IG 4:5 স্লাইসার",
+    "modeExif": "EXIF ফিল্ম ফ্রেম",
+    "modeCarousel": "IG সিমলেস স্লাইসার",
+    "statusExifMode": "EXIF আর্কাইভ ফ্রেম",
+    "statusCarouselMode": "IG 4:5 × {n} স্লাইস",
+    "uploadBtn": "ছবি নিন",
+    "clearUploads": "মুছুন",
+    "dropPrompt": "স্থানীয়ভাবে লোড করতে ছবি ছাড়ুন",
+    "tabCrop": "ক্রপ ক্যানভাস",
+    "tabIg": "IG সোয়াইপ প্রিভিউ",
+    "panHint": "ফ্রেম সাজাতে ডানে-বামে টানুন · লাল রেখা IG 4:5 কাটিং দেখায়",
+    "exifDropHint": "এক বা একাধিক ছবি নির্বাচন, ড্রপ বা পেস্ট করুন (Ctrl+V / ⌘V) — JPEG EXIF ও তারিখ স্বয়ংক্রিয়ভাবে বসে",
+    "igSwipeTip": "মসৃণ সংযোগ দেখতে সোয়াইপ করুন বা তীর চাপুন",
+    "slicesPreviewTitle": "কাটা স্লাইড (1080×1350 PNG পেতে ক্লিক করুন)",
+    "secRoll": "নমুনা / স্থানীয় ছবি",
+    "secFrameStyle": "ফ্রেমের ধরন",
+    "frameLeica": "Leica আর্কাইভ",
+    "framePolaroid": "পোলারয়েড ওয়াইড",
+    "frameDark": "ডার্করুম গ্যালারি",
+    "frameGlass": "ফ্রস্টেড গ্লাস",
+    "secRatio": "আউটপুট অনুপাত",
+    "ratioAuto": "মূল অনুপাত",
+    "secPages": "IG 4:5 স্লাইড সংখ্যা",
+    "pages2": "২ স্লাইড (8:5)",
+    "pages3": "৩ স্লাইড (12:5)",
+    "secCarouselBg": "ব্যাকড্রপ",
+    "bgBleed": "ফুল ব্লিড",
+    "bgPaper": "পেপার ম্যাট",
+    "bgDark": "ডার্ক ম্যাট",
+    "secCompose": "কম্পোজিশন",
+    "resetCompose": "রিসেট",
+    "lblPanX": "আনুভূমিক অবস্থান (X)",
+    "lblZoom": "জুম",
+    "secAccent": "রঙিন বার স্টাইল",
+    "accentNone": "নেই",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "EXIF তথ্য",
+    "lblCamera": "ক্যামেরা মডেল",
+    "lblFocal": "ফোকাল",
+    "lblAperture": "অ্যাপারচার",
+    "lblShutter": "শাটার",
+    "lblLocation": "স্থান / ক্যাপশন",
+    "lblDate": "তারিখ স্ট্যাম্প",
+    "secFilmLook": "ফিল্ম টেক্সচার",
+    "resetLook": "রিসেট",
+    "lblGrain": "গ্রেইন",
+    "lblVignette": "ভিনিয়েট",
+    "secDetails": "প্রদর্শন বিকল্প",
+    "togExif": "EXIF বার দেখান",
+    "togLocation": "স্থান দেখান",
+    "togDate": "কমলা তারিখ স্ট্যাম্প",
+    "togArchive": "আর্কাইভ স্বাক্ষর",
+    "togGuides": "লাল কাটিং গাইড",
+    "exportExif": "PNG সংরক্ষণ",
+    "exportCarousel": "সব স্লাইড নামান",
+    "batchExport": "ব্যাচ ({n})",
+    "exporting": "এক্সপোর্ট হচ্ছে…",
+    "exportMeta": "১০০% লোকাল ব্রাউজার · সংকোচন ও ওয়াটারমার্কমুক্ত",
+    "toastDownloaded": "হাই-রেজ PNG সংরক্ষিত!",
+    "toastSliceDl": "স্লাইড {n} (1080×1350) ডাউনলোড হয়েছে!",
+    "toastAllSlices": "সব {n}টি স্লাইড এক্সপোর্ট হয়েছে!",
+    "toastBatchExport": "{n}টি ফ্রেম PNG এক্সপোর্ট হয়েছে!",
+    "toastBatchLoaded": "ব্যাচের জন্য {n}টি ছবি লোড হয়েছে!",
+    "toastBatchLimit": "সর্বোচ্চ ১২টি ছবি; প্রথম {n}টি লোড হয়েছে।",
+    "toastClearedUploads": "আপলোড করা ছবি মুছে ফেলা হয়েছে।",
+    "toastUploaded": "স্থানীয় ছবি লোড হয়েছে!",
+    "toastUploadedExif": "EXIF ও তারিখ স্বয়ংক্রিয়ভাবে পূরণ হয়েছে!",
+    "toastInvalidFile": "সঠিক ইমেজ ফাইল নির্বাচন করুন।",
+    "toastLinkCopied": "লিঙ্ক কপি হয়েছে!",
+    "toastLinkCopyFailed": "কপি হয়নি; অ্যাড্রেস বার থেকে কপি করুন।",
+    "toastShared": "শেয়ার হয়েছে!",
+    "toastShareFailed": "শেয়ার উপলভ্য নয় — ডাউনলোড বোতাম ব্যবহার করুন।",
+    "toastComposeReset": "ফ্রেম কেন্দ্রে ফিরে এসেছে।",
+    "igCaption": "বিরামহীন ওয়াইড ফিল্ম প্যানোরামা। সোয়াইপ করুন →",
+    "slideLabel": "স্লাইড 0{n}",
+    "dlShort": "সংরক্ষণ",
+    "myPhoto": "আমার ছবি",
+    "samples": [
+      "কিয়োটো সন্ধ্যা",
+      "ব্লু আওয়ার",
+      "ক্যাফে আলো"
+    ],
+    "helpIntroHead": "কাজ: ",
+    "helpIntroBody": "সরাসরি ব্রাউজারেই EXIF ফিল্ম ফ্রেম বা ২–৩ স্লাইডের সিমলেস IG 4:5 ক্যারোসেল তৈরি করুন।",
+    "helpExifHead": "অটো EXIF ও টেক্সচার: ",
+    "helpExifBody": "JPEG থেকে ক্যামেরা, ফোকাল, অ্যাপারচার, শাটার, ISO ও তারিখ লোকালি পড়ে। Leica/Hasselblad/Fujifilm বার, কমলা তারিখ, গ্রেইন ও ভিনিয়েট যোগ করুন।",
+    "helpBatchHead": "ব্যাচ ফ্রেমিং: ",
+    "helpBatchBody": "একবারে সর্বোচ্চ ১২টি ছবি নিয়ে প্রতিটির আলাদা EXIF রেখে একই স্টাইলে পরপর এক্সপোর্ট করুন।",
+    "helpCarouselHead": "IG স্লাইসার: ",
+    "helpCarouselBody": "লাল রেখা এড়িয়ে টেনে ফ্রেম ঠিক করুন, প্রিভিউ দেখে 1080×1350 PNG নামান।",
+    "helpPrivacyHead": "গোপনীয়তা: ",
+    "helpPrivacyBody": "ছবি ডিভাইসের বাইরে যায় না। GPS দেখানো হয় না এবং এক্সপোর্টে মূল মেটাডেটা মুছে যায়।"
+  },
+  "id": {
+    "appName": "FilmCarousel Bingkai Film",
+    "pageTitle": "FilmCarousel — Bingkai EXIF & Pemotong IG 4:5 Mulus",
+    "modeExif": "Bingkai EXIF",
+    "modeCarousel": "Pemotong IG Mulus",
+    "statusExifMode": "Bingkai Arsip EXIF",
+    "statusCarouselMode": "IG 4:5 × {n} Mulus",
+    "uploadBtn": "Unggah Foto",
+    "clearUploads": "Hapus",
+    "dropPrompt": "Lepas foto untuk memuat lokal",
+    "tabCrop": "Kanvas Potong",
+    "tabIg": "Pratinjau IG",
+    "panHint": "Geser mendatar untuk mengatur komposisi · Garis merah menandai potongan IG 4:5",
+    "exifDropHint": "Pilih, seret, atau tempel (Ctrl+V / ⌘V) foto lokal — EXIF & tanggal JPEG terisi otomatis",
+    "igSwipeTip": "Geser atau tekan panah untuk melihat transisi mulus",
+    "slicesPreviewTitle": "Hasil Potongan (ketuk untuk mengunduh 1080×1350 PNG)",
+    "secRoll": "Contoh / Foto Lokal",
+    "secFrameStyle": "Gaya Bingkai",
+    "frameLeica": "Arsip Leica",
+    "framePolaroid": "Polaroid Lebar",
+    "frameDark": "Galeri Gelap",
+    "frameGlass": "Kaca Buram",
+    "secRatio": "Rasio Keluaran",
+    "ratioAuto": "Asli",
+    "secPages": "Jumlah Slide IG 4:5",
+    "pages2": "2 Slide (8:5)",
+    "pages3": "3 Slide (12:5)",
+    "secCarouselBg": "Latar Belakang",
+    "bgBleed": "Penuh",
+    "bgPaper": "Tepi Kertas",
+    "bgDark": "Tepi Gelap",
+    "secCompose": "Komposisi",
+    "resetCompose": "Atur ulang",
+    "lblPanX": "Geser Mendatar (X)",
+    "lblZoom": "Zoom",
+    "secAccent": "Garis Warna",
+    "accentNone": "Tidak ada",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "Metadata EXIF",
+    "lblCamera": "Kamera",
+    "lblFocal": "Fokal",
+    "lblAperture": "Bukaan",
+    "lblShutter": "Rana",
+    "lblLocation": "Lokasi / Catatan",
+    "lblDate": "Cap Tanggal",
+    "secFilmLook": "Tekstur Film",
+    "resetLook": "Atur ulang",
+    "lblGrain": "Butiran",
+    "lblVignette": "Vinyet",
+    "secDetails": "Opsi Tampilan",
+    "togExif": "Tampilkan bilah EXIF",
+    "togLocation": "Tampilkan lokasi",
+    "togDate": "Cap tanggal oranye",
+    "togArchive": "Tanda tangan arsip",
+    "togGuides": "Garis potong merah",
+    "exportExif": "Ekspor PNG HD",
+    "exportCarousel": "Unduh Semua",
+    "batchExport": "Massal ({n})",
+    "exporting": "Mengekspor…",
+    "exportMeta": "100% lokal di browser · Tanpa kompresi & watermark",
+    "toastDownloaded": "PNG resolusi tinggi tersimpan!",
+    "toastSliceDl": "Slide {n} (1080×1350) terunduh!",
+    "toastAllSlices": "Semua {n} slide selesai diekspor!",
+    "toastBatchExport": "{n} foto berbingkai diekspor!",
+    "toastBatchLoaded": "{n} foto dimuat untuk ekspor massal!",
+    "toastBatchLimit": "Maksimal 12 foto; {n} pertama dimuat.",
+    "toastClearedUploads": "Foto unggahan dibersihkan.",
+    "toastUploaded": "Foto lokal berhasil dimuat!",
+    "toastUploadedExif": "EXIF & tanggal terisi otomatis!",
+    "toastInvalidFile": "Pilih berkas gambar yang didukung.",
+    "toastLinkCopied": "Tautan disalin!",
+    "toastLinkCopyFailed": "Gagal menyalin. Salin dari bilah alamat.",
+    "toastShared": "Dibagikan!",
+    "toastShareFailed": "Berbagi tidak tersedia — gunakan tombol Unduh.",
+    "toastComposeReset": "Komposisi dikembalikan ke tengah.",
+    "igCaption": "Panorama film lebar tanpa sambungan. Geser →",
+    "slideLabel": "Slide 0{n}",
+    "dlShort": "Simpan",
+    "myPhoto": "Foto Saya",
+    "samples": [
+      "Senja Kyoto",
+      "Jam Biru",
+      "Cahaya Kafe"
+    ],
+    "helpIntroHead": "Fungsi: ",
+    "helpIntroBody": "Buat bingkai EXIF bergaya arsip atau karusel IG 4:5 mulus 2–3 slide langsung di browser.",
+    "helpExifHead": "EXIF & tekstur: ",
+    "helpExifBody": "JPEG membaca kamera, fokal, bukaan, rana, ISO, dan tanggal secara lokal. Atur aksen Leica/Hasselblad/Fujifilm, cap tanggal oranye, butiran, dan vinyet.",
+    "helpBatchHead": "Bingkai massal: ",
+    "helpBatchBody": "Muat hingga 12 foto sekaligus dengan EXIF masing-masing dan ekspor berurutan dengan gaya yang sama.",
+    "helpCarouselHead": "Pemotong IG: ",
+    "helpCarouselBody": "Geser gambar agar wajah tidak terpotong garis merah, cek pratinjau lalu unduh 1080×1350 PNG.",
+    "helpPrivacyHead": "Privasi: ",
+    "helpPrivacyBody": "Foto tidak pernah keluar dari perangkat. GPS tidak ditampilkan dan ekspor Canvas menghapus metadata asli."
+  },
+  "vi": {
+    "appName": "FilmCarousel Khung phim EXIF",
+    "pageTitle": "FilmCarousel — Khung phim EXIF & cắt carousel IG 4:5",
+    "modeExif": "Khung phim EXIF",
+    "modeCarousel": "Cắt IG liền mạch",
+    "statusExifMode": "Khung lưu trữ EXIF",
+    "statusCarouselMode": "IG 4:5 × {n} liền mạch",
+    "uploadBtn": "Tải ảnh lên",
+    "clearUploads": "Xóa",
+    "dropPrompt": "Thả ảnh để tải cục bộ",
+    "tabCrop": "Khung cắt",
+    "tabIg": "Xem thử IG",
+    "panHint": "Kéo ngang để căn bố cục · Đường đỏ nét đứt là ranh cắt IG 4:5",
+    "exifDropHint": "Chọn, kéo thả hoặc dán (Ctrl+V / ⌘V) nhiều ảnh — JPEG tự đọc EXIF & ngày chụp",
+    "igSwipeTip": "Vuốt hoặc bấm mũi tên để xem chuyển cảnh liền mạch",
+    "slicesPreviewTitle": "Ảnh cắt trực tiếp (chạm để tải 1080×1350 PNG)",
+    "secRoll": "Ảnh mẫu / Cục bộ",
+    "secFrameStyle": "Kiểu khung",
+    "frameLeica": "Leica cổ điển",
+    "framePolaroid": "Polaroid rộng",
+    "frameDark": "Phòng tối",
+    "frameGlass": "Kính mờ",
+    "secRatio": "Tỷ lệ xuất",
+    "ratioAuto": "Gốc",
+    "secPages": "Số trang IG 4:5",
+    "pages2": "2 trang (8:5)",
+    "pages3": "3 trang (12:5)",
+    "secCarouselBg": "Nền ảnh",
+    "bgBleed": "Tràn viền",
+    "bgPaper": "Viền giấy",
+    "bgDark": "Viền tối",
+    "secCompose": "Bố cục",
+    "resetCompose": "Đặt lại",
+    "lblPanX": "Dịch ngang (X)",
+    "lblZoom": "Phóng to",
+    "secAccent": "Dải màu đặc trưng",
+    "accentNone": "Không",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "Thông số EXIF",
+    "lblCamera": "Máy ảnh",
+    "lblFocal": "Tiêu cự",
+    "lblAperture": "Khẩu độ",
+    "lblShutter": "Tốc độ",
+    "lblLocation": "Địa điểm / Ghi chú",
+    "lblDate": "Dấu ngày",
+    "secFilmLook": "Chất liệu phim",
+    "resetLook": "Đặt lại",
+    "lblGrain": "Hạt phim",
+    "lblVignette": "Tối góc",
+    "secDetails": "Tùy chọn hiển thị",
+    "togExif": "Hiện thanh EXIF",
+    "togLocation": "Hiện địa điểm",
+    "togDate": "Dấu ngày màu cam",
+    "togArchive": "Chữ ký lưu trữ",
+    "togGuides": "Đường cắt đỏ",
+    "exportExif": "Xuất PNG sắc nét",
+    "exportCarousel": "Tải tất cả trang",
+    "batchExport": "Loạt ({n})",
+    "exporting": "Đang xuất…",
+    "exportMeta": "Xử lý cục bộ 100% · Không nén, không dấu mờ",
+    "toastDownloaded": "Đã xuất PNG độ phân giải cao!",
+    "toastSliceDl": "Đã tải trang {n} (1080×1350)!",
+    "toastAllSlices": "Đã xuất toàn bộ {n} trang liền mạch!",
+    "toastBatchExport": "Đã xuất hàng loạt {n} ảnh khung!",
+    "toastBatchLoaded": "Đã tải {n} ảnh để đóng khung loạt!",
+    "toastBatchLimit": "Tối đa 12 ảnh; đã tải {n} ảnh đầu.",
+    "toastClearedUploads": "Đã xóa ảnh đã tải lên.",
+    "toastUploaded": "Đã tải ảnh cục bộ!",
+    "toastUploadedExif": "Đã tự điền EXIF và ngày chụp!",
+    "toastInvalidFile": "Vui lòng chọn tệp ảnh hợp lệ.",
+    "toastLinkCopied": "Đã sao chép liên kết!",
+    "toastLinkCopyFailed": "Không sao chép được. Hãy chép từ thanh địa chỉ.",
+    "toastShared": "Đã chia sẻ!",
+    "toastShareFailed": "Không hỗ trợ chia sẻ — hãy dùng nút Tải.",
+    "toastComposeReset": "Đã đưa bố cục về giữa.",
+    "igCaption": "Ảnh phim toàn cảnh liền mạch. Vuốt ngang →",
+    "slideLabel": "Trang 0{n}",
+    "dlShort": "Lưu",
+    "myPhoto": "Ảnh của tôi",
+    "samples": [
+      "Hoàng hôn Kyoto",
+      "Giờ xanh",
+      "Ánh cà phê"
+    ],
+    "helpIntroHead": "Công dụng: ",
+    "helpIntroBody": "Tạo khung phim EXIF hoặc carousel IG 4:5 liền mạch 2–3 trang ngay trong trình duyệt.",
+    "helpExifHead": "EXIF & chất phim: ",
+    "helpExifBody": "Ảnh JPEG tự đọc máy ảnh, tiêu cự, khẩu độ, tốc độ, ISO và ngày cục bộ. Tùy chỉnh dải Leica/Hasselblad/Fujifilm, dấu ngày cam, hạt và tối góc.",
+    "helpBatchHead": "Đóng khung hàng loạt: ",
+    "helpBatchBody": "Tải tối đa 12 ảnh giữ nguyên EXIF riêng và xuất lần lượt cùng một kiểu khung.",
+    "helpCarouselHead": "Cắt IG liền mạch: ",
+    "helpCarouselBody": "Kéo khung tránh cắt ngang mặt người, xem thử và tải từng ảnh PNG 1080×1350.",
+    "helpPrivacyHead": "Quyền riêng tư: ",
+    "helpPrivacyBody": "Ảnh không rời khỏi thiết bị. GPS không được in và Canvas xóa siêu dữ liệu gốc khi xuất."
+  },
+  "th": {
+    "appName": "FilmCarousel กรอบฟิล์ม EXIF",
+    "pageTitle": "FilmCarousel — กรอบฟิล์ม EXIF และตัวตัด IG 4:5 ไร้รอยต่อ",
+    "modeExif": "กรอบฟิล์ม EXIF",
+    "modeCarousel": "ตัด IG ไร้รอยต่อ",
+    "statusExifMode": "กรอบเก็บงาน EXIF",
+    "statusCarouselMode": "IG 4:5 × {n} ไร้รอยต่อ",
+    "uploadBtn": "อัปโหลดรูป",
+    "clearUploads": "ล้าง",
+    "dropPrompt": "วางรูปเพื่อโหลดในเครื่อง",
+    "tabCrop": "ผืนผ้าใบตัด",
+    "tabIg": "ดูตัวอย่าง IG",
+    "panHint": "ลากแนวนอนเพื่อจัดองค์ประกอบ · เส้นประสีแดงคือแนวตัด IG 4:5",
+    "exifDropHint": "เลือก ลากวาง หรือวาง (Ctrl+V / ⌘V) รูปเดียวหรือหลายรูป — JPEG อ่าน EXIF และวันที่อัตโนมัติ",
+    "igSwipeTip": "ปัดหรือกดลูกศรเพื่อทดสอบความต่อเนื่อง",
+    "slicesPreviewTitle": "ตัวอย่างรูปที่ตัด (แตะเพื่อโหลด PNG 1080×1350)",
+    "secRoll": "ตัวอย่างฟิล์ม / ในเครื่อง",
+    "secFrameStyle": "สไตล์กรอบ",
+    "frameLeica": "Leica คลาสสิก",
+    "framePolaroid": "โพลารอยด์กว้าง",
+    "frameDark": "แกลเลอรีมืด",
+    "frameGlass": "กระจกฝ้า",
+    "secRatio": "สัดส่วนภาพ",
+    "ratioAuto": "ต้นฉบับ",
+    "secPages": "จำนวนสไลด์ IG 4:5",
+    "pages2": "2 หน้า (8:5)",
+    "pages3": "3 หน้า (12:5)",
+    "secCarouselBg": "พื้นหลัง",
+    "bgBleed": "เต็มขอบ",
+    "bgPaper": "ขอบกระดาษ",
+    "bgDark": "ขอบมืด",
+    "secCompose": "องค์ประกอบ",
+    "resetCompose": "รีเซ็ต",
+    "lblPanX": "ตำแหน่งแนวนอน (X)",
+    "lblZoom": "ซูม",
+    "secAccent": "แถบสีเอกลักษณ์",
+    "accentNone": "ไม่มี",
+    "accentLeica": "Leica",
+    "accentHasselblad": "Hasselblad",
+    "accentFuji": "Fujifilm",
+    "secExifData": "ข้อมูล EXIF",
+    "lblCamera": "รุ่นกล้อง",
+    "lblFocal": "ระยะเลนส์",
+    "lblAperture": "รูรับแสง",
+    "lblShutter": "ชัตเตอร์",
+    "lblLocation": "สถานที่ / คำบรรยาย",
+    "lblDate": "ตราวันที่",
+    "secFilmLook": "ผิวฟิล์ม",
+    "resetLook": "รีเซ็ต",
+    "lblGrain": "เกรนฟิล์ม",
+    "lblVignette": "ขอบมืด",
+    "secDetails": "ตัวเลือกการแสดงผล",
+    "togExif": "แสดงแถบ EXIF",
+    "togLocation": "แสดงสถานที่",
+    "togDate": "ตราวันที่สีส้ม",
+    "togArchive": "ลายเซ็นอาร์ไคฟ์",
+    "togGuides": "แสดงเส้นตัดสีแดง",
+    "exportExif": "ส่งออก PNG ความละเอียดสูง",
+    "exportCarousel": "ดาวน์โหลดทั้งหมด",
+    "batchExport": "ทั้งหมด ({n})",
+    "exporting": "กำลังส่งออก…",
+    "exportMeta": "ประมวลผลในเครื่อง 100% · ไม่บีบอัด ไม่มีลายน้ำ",
+    "toastDownloaded": "บันทึก PNG ความละเอียดสูงแล้ว!",
+    "toastSliceDl": "บันทึกสไลด์ {n} (1080×1350) แล้ว!",
+    "toastAllSlices": "ส่งออกครบ {n} สไลด์แล้ว!",
+    "toastBatchExport": "ส่งออกรูปพร้อมกรอบครบ {n} รูปแล้ว!",
+    "toastBatchLoaded": "โหลดรูปสำหรับทำเป็นชุด {n} รูปแล้ว!",
+    "toastBatchLimit": "สูงสุด 12 รูป โหลด {n} รูปแรกแล้ว",
+    "toastClearedUploads": "ล้างรูปที่อัปโหลดแล้ว",
+    "toastUploaded": "โหลดรูปในเครื่องเรียบร้อย!",
+    "toastUploadedExif": "กรอก EXIF และวันที่อัตโนมัติแล้ว!",
+    "toastInvalidFile": "กรุณาเลือกไฟล์รูปภาพที่รองรับ",
+    "toastLinkCopied": "คัดลอกลิงก์แล้ว!",
+    "toastLinkCopyFailed": "คัดลอกไม่สำเร็จ โปรดคัดลอกจากแถบที่อยู่",
+    "toastShared": "แชร์แล้ว!",
+    "toastShareFailed": "ไม่รองรับการแชร์ ใช้ปุ่มดาวน์โหลดแทน",
+    "toastComposeReset": "จัดเฟรมกลับกึ่งกลางแล้ว",
+    "igCaption": "พาโนรามาฟิล์มไร้รอยต่อ ปัดดูได้เลย →",
+    "slideLabel": "สไลด์ 0{n}",
+    "dlShort": "บันทึก",
+    "myPhoto": "รูปของฉัน",
+    "samples": [
+      "เกียวโตยามเย็น",
+      "บลูอาวร์",
+      "แสงคาเฟ่"
+    ],
+    "helpIntroHead": "หน้าที่: ",
+    "helpIntroBody": "สร้างกรอบฟิล์ม EXIF หรือคารูเซล IG 4:5 ไร้รอยต่อ 2–3 สไลด์บนเบราว์เซอร์ได้ทันที",
+    "helpExifHead": "EXIF อัตโนมัติ & ผิวฟิล์ม: ",
+    "helpExifBody": "รูป JPEG จะอ่านรุ่นกล้อง ระยะ รูรับแสง ชัตเตอร์ ISO และวันที่ในเครื่อง พร้อมแถบสี Leica/Hasselblad/Fujifilm ตราวันที่สีส้ม เกรน และขอบมืด",
+    "helpBatchHead": "ใส่กรอบเป็นชุด: ",
+    "helpBatchBody": "เลือกหรือลากวางได้สูงสุด 12 รูปโดยเก็บ EXIF แยกแต่ละรูปและส่งออกต่อเนื่องสไตล์เดียวกัน",
+    "helpCarouselHead": "ตัด IG ไร้รอยต่อ: ",
+    "helpCarouselBody": "ลากจัดภาพหลีกเลี่ยงเส้นแดง ดูตัวอย่างแล้วบันทึก PNG 1080×1350",
+    "helpPrivacyHead": "ความเป็นส่วนตัว: ",
+    "helpPrivacyBody": "รูปภาพไม่ออกจากอุปกรณ์ของคุณ ไม่พิมพ์พิกัด GPS และล้างเมตาเดต้าเดิมเมื่อส่งออก"
   }
 };
 
@@ -2492,6 +4290,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   const PUBLIC_APP_URL = 'https://peterkuo.github.io/film-carousel/';
   const MAX_UPLOAD_DIM = 2200;
   const MAX_UPLOAD_PIXELS = 4800000;
+  const MAX_BATCH_PHOTOS = 12;
 
   const SAMPLES_META = [
     {
@@ -2501,7 +4300,8 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       aperture: 'f/2.0',
       shutter: '1/500s',
       iso: 'ISO 400',
-      location: 'KYOTO, JAPAN'
+      location: 'KYOTO, JAPAN',
+      date: "'25 11 08"
     },
     {
       id: 'bluehour',
@@ -2510,7 +4310,8 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       aperture: 'f/1.7',
       shutter: '1/125s',
       iso: 'ISO 800',
-      location: 'KAMAKURA, JAPAN'
+      location: 'KAMAKURA, JAPAN',
+      date: "'26 03 14"
     },
     {
       id: 'cafe',
@@ -2519,7 +4320,8 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       aperture: 'f/2.8',
       shutter: '1/250s',
       iso: 'ISO 200',
-      location: 'TAIPEI, TAIWAN'
+      location: 'TAIPEI, TAIWAN',
+      date: "'26 09 22"
     }
   ];
 
@@ -2528,12 +4330,23 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     exifRatio: 'auto',
     carouselPages: 3,
     carouselBg: 'bleed',
+    brandAccent: 'leica',
+    filmGrain: 0,
+    filmVignette: 0,
     showExif: true,
-    showRedDot: true,
     showLocation: true,
+    showDateStamp: false,
     showArchiveMark: true,
     showGuides: true
   };
+
+  const VALID_ACCENTS = ['none', 'leica', 'hasselblad', 'fujifilm'];
+
+  function clampInt(val, min, max, fallback) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.round(Math.max(min, Math.min(max, n)));
+  }
 
   function safeStorageGet(key) {
     try { return localStorage.getItem(key); } catch { return null; }
@@ -2550,14 +4363,21 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     if (!raw) return { ...DEFAULT_PREFS };
     try {
       const parsed = JSON.parse(raw);
+      let accent = VALID_ACCENTS.includes(parsed.brandAccent) ? parsed.brandAccent : null;
+      if (!accent) {
+        accent = parsed.showRedDot === false ? 'none' : 'leica';
+      }
       return {
         frameStyle: ['leica', 'polaroid', 'dark', 'glass'].includes(parsed.frameStyle) ? parsed.frameStyle : 'leica',
         exifRatio: ['auto', '4:5', '1:1'].includes(parsed.exifRatio) ? parsed.exifRatio : 'auto',
         carouselPages: parsed.carouselPages === 2 ? 2 : 3,
         carouselBg: ['bleed', 'paper', 'dark'].includes(parsed.carouselBg) ? parsed.carouselBg : 'bleed',
+        brandAccent: accent,
+        filmGrain: clampInt(parsed.filmGrain, 0, 100, 0),
+        filmVignette: clampInt(parsed.filmVignette, 0, 100, 0),
         showExif: typeof parsed.showExif === 'boolean' ? parsed.showExif : true,
-        showRedDot: typeof parsed.showRedDot === 'boolean' ? parsed.showRedDot : true,
         showLocation: typeof parsed.showLocation === 'boolean' ? parsed.showLocation : true,
+        showDateStamp: typeof parsed.showDateStamp === 'boolean' ? parsed.showDateStamp : false,
         showArchiveMark: typeof parsed.showArchiveMark === 'boolean' ? parsed.showArchiveMark : true,
         showGuides: typeof parsed.showGuides === 'boolean' ? parsed.showGuides : true
       };
@@ -2572,9 +4392,12 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       exifRatio: state.exifRatio,
       carouselPages: state.carouselPages,
       carouselBg: state.carouselBg,
+      brandAccent: state.brandAccent,
+      filmGrain: state.filmGrain,
+      filmVignette: state.filmVignette,
       showExif: state.showExif,
-      showRedDot: state.showRedDot,
       showLocation: state.showLocation,
+      showDateStamp: state.showDateStamp,
       showArchiveMark: state.showArchiveMark,
       showGuides: state.showGuides
     }));
@@ -2589,18 +4412,20 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     mode: 'exif',
     carouselSubView: 'crop',
     sampleIndex: 0,
-    hasCustomPhoto: false,
     exifReadFromFile: false,
     frameStyle: prefs.frameStyle,
     exifRatio: prefs.exifRatio,
     carouselPages: prefs.carouselPages,
     carouselBg: prefs.carouselBg,
+    brandAccent: prefs.brandAccent,
+    filmGrain: prefs.filmGrain,
+    filmVignette: prefs.filmVignette,
     panX: 0,
     zoom: 100,
     exif: { ...SAMPLES_META[0] },
     showExif: prefs.showExif,
-    showRedDot: prefs.showRedDot,
     showLocation: prefs.showLocation,
+    showDateStamp: prefs.showDateStamp,
     showArchiveMark: prefs.showArchiveMark,
     showGuides: prefs.showGuides,
     igCurrentSlide: 0,
@@ -2612,9 +4437,11 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   delete state.exif.id;
 
   const sampleSources = [];
+  const customPhotos = [];
   let currentImage = null;
   let lastCarouselCleanCanvas = null;
   let sliceDebounceTimer = null;
+  let grainPatternCanvas = null;
 
   /* ========================
      PURE-FRONTEND JPEG EXIF PARSER
@@ -2659,6 +4486,25 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     if (!val || !Number.isFinite(val) || val <= 0) return '';
     const rounded = Math.round(val * 10) / 10;
     return 'f/' + (rounded % 1 === 0 ? rounded.toFixed(1) : rounded.toString());
+  }
+
+  function formatExifDate(str) {
+    if (typeof str !== 'string') return '';
+    const m = str.trim().match(/^(\d{4})[:\-/](\d{2})[:\-/](\d{2})/);
+    if (!m) return '';
+    const yy = m[1].slice(2);
+    const mm = Number(m[2]);
+    const dd = Number(m[3]);
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return '';
+    return `'${yy} ${m[2]} ${m[3]}`;
+  }
+
+  function todayFilmDate() {
+    const d = new Date();
+    const yy = String(d.getFullYear()).slice(2);
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `'${yy} ${mm} ${dd}`;
   }
 
   function parseIfd(view, tiffStart, ifdOffset, le) {
@@ -2728,9 +4574,12 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
           const shutter = formatExposureTime(exifIfd[0x829A]);
           const isoNum = exifIfd[0x8827] || exifIfd[0x8832];
           const iso = typeof isoNum === 'number' && isoNum > 0 ? `ISO ${isoNum}` : '';
+          const date = formatExifDate(exifIfd[0x9003] || exifIfd[0x9004] || ifd0[0x0132]);
 
-          if (!camera && !focal && !aperture && !shutter && !iso) return null;
-          return { camera, focal, aperture, shutter, iso };
+          if (!camera && !focal && !aperture && !shutter && !iso && !date) return null;
+          const result = { camera, focal, aperture, shutter, iso };
+          if (date) result.date = date;
+          return result;
         }
       }
       offset += 2 + segLen;
@@ -2777,11 +4626,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     autoOpt.value = 'auto';
     langSelect.appendChild(autoOpt);
 
-    const choices = ['en', 'zh-TW'];
-    if (!choices.includes(state.lang) && Object.hasOwn(messages, state.lang)) {
-      choices.push(state.lang);
-    }
-    for (const code of choices) {
+    for (const code of Object.keys(messages)) {
       const opt = document.createElement('option');
       opt.value = code;
       opt.textContent = messages[code].name;
@@ -2846,6 +4691,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
 
     setBoldParagraph('helpIntro', t.helpIntroHead, t.helpIntroBody);
     setBoldParagraph('helpExif', t.helpExifHead, t.helpExifBody);
+    setBoldParagraph('helpBatch', t.helpBatchHead, t.helpBatchBody);
     setBoldParagraph('helpCarousel', t.helpCarouselHead, t.helpCarouselBody);
     setBoldParagraph('helpPrivacy', t.helpPrivacyHead, t.helpPrivacyBody);
 
@@ -2854,6 +4700,10 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     document.getElementById('exportMeta').textContent = t.exportMeta;
     document.getElementById('igCaptionText').textContent = t.igCaption;
     document.getElementById('btnUpload').setAttribute('aria-label', t.uploadBtn);
+    document.getElementById('statusModeLabel').textContent = state.mode === 'exif'
+      ? t.statusExifMode
+      : t.statusCarouselMode.replace('{n}', String(state.carouselPages));
+    updateBatchUi();
 
     renderSampleThumbs();
     if (state.mode === 'carousel' && state.sliceDataUrls.length) {
@@ -3294,9 +5144,137 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   }
 
   /* ========================
+     FILM TEXTURE, DATE STAMP & SIGNATURE ACCENT
+  ======================== */
+  function getGrainPatternCanvas() {
+    if (grainPatternCanvas) return grainPatternCanvas;
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const gctx = c.getContext('2d');
+    const imgData = gctx.createImageData(size, size);
+    const d = imgData.data;
+    let seed = 42071;
+    for (let i = 0; i < d.length; i += 4) {
+      seed = (seed * 16807) % 2147483647;
+      const v = seed & 255;
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+      d[i + 3] = 255;
+    }
+    gctx.putImageData(imgData, 0, 0);
+    grainPatternCanvas = c;
+    return c;
+  }
+
+  function applyFilmTexture(ctx, x, y, w, h) {
+    if (state.filmGrain > 0) {
+      const pattern = ctx.createPattern(getGrainPatternCanvas(), 'repeat');
+      if (pattern) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.globalCompositeOperation = 'overlay';
+        ctx.globalAlpha = (state.filmGrain / 100) * 0.42;
+        ctx.fillStyle = pattern;
+        ctx.fillRect(x, y, w, h);
+        ctx.restore();
+      }
+    }
+    if (state.filmVignette > 0) {
+      const strength = (state.filmVignette / 100) * 0.72;
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      const innerR = Math.min(w, h) * 0.32;
+      const outerR = Math.hypot(w, h) * 0.56;
+      const grad = ctx.createRadialGradient(cx, cy, innerR, cx, cy, outerR);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(0.65, `rgba(0,0,0,${(strength * 0.38).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(0,0,0,${strength.toFixed(3)})`);
+      ctx.save();
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+  }
+
+  function drawDateStamp(ctx, x, y, w, h, dateText) {
+    const label = (dateText || '').trim();
+    if (!state.showDateStamp || !label) return;
+    const fontSize = Math.max(22, Math.round(Math.min(w, h) * 0.036));
+    const marginX = Math.round(fontSize * 1.15);
+    const marginY = Math.round(fontSize * 0.95);
+    ctx.save();
+    ctx.font = `700 ${fontSize}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.shadowColor = 'rgba(255, 78, 16, 0.92)';
+    ctx.shadowBlur = Math.round(fontSize * 0.42);
+    ctx.fillStyle = '#FF6B1A';
+    ctx.fillText(label, x + w - marginX, y + h - marginY);
+    ctx.shadowBlur = Math.round(fontSize * 0.14);
+    ctx.fillStyle = '#FFC694';
+    ctx.fillText(label, x + w - marginX, y + h - marginY);
+    ctx.restore();
+  }
+
+  function drawBrandAccent(ctx, accent, x, y, variant) {
+    if (accent === 'none') return 0;
+    ctx.save();
+    if (variant === 'centered') {
+      if (accent === 'leica') {
+        ctx.fillStyle = '#E63946';
+        ctx.beginPath();
+        ctx.arc(x, y, 7, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (accent === 'hasselblad') {
+        drawRoundedRect(ctx, x - 24, y - 3, 48, 6, 3);
+        ctx.fillStyle = '#FF6A00';
+        ctx.fill();
+      } else if (accent === 'fujifilm') {
+        ctx.fillStyle = '#00A859';
+        ctx.fillRect(x - 24, y - 3.5, 36, 7);
+        ctx.fillStyle = '#E60012';
+        ctx.fillRect(x + 12, y - 3.5, 12, 7);
+      }
+      ctx.restore();
+      return 0;
+    }
+
+    if (accent === 'leica') {
+      ctx.fillStyle = '#E63946';
+      ctx.beginPath();
+      ctx.arc(x + 10, y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return 34;
+    }
+    if (accent === 'hasselblad') {
+      drawRoundedRect(ctx, x + 2, y - 19, 8, 38, 3);
+      ctx.fillStyle = '#FF6A00';
+      ctx.fill();
+      ctx.restore();
+      return 26;
+    }
+    if (accent === 'fujifilm') {
+      ctx.fillStyle = '#00A859';
+      ctx.fillRect(x + 1, y - 18, 9, 26);
+      ctx.fillStyle = '#E60012';
+      ctx.fillRect(x + 1, y + 8, 9, 10);
+      ctx.restore();
+      return 26;
+    }
+    ctx.restore();
+    return 0;
+  }
+
+  /* ========================
      EXIF SINGLE FRAME RENDERER
   ======================== */
-  function renderExifFrame(targetCanvas, img) {
+  function renderExifFrame(targetCanvas, img, exifData = state.exif, updateStatus = true) {
     const iw = img.width || img.naturalWidth;
     const ih = img.height || img.naturalHeight;
     const style = state.frameStyle;
@@ -3359,6 +5337,8 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       drawRoundedRect(ctx, px, py, photoW, photoH, 22);
       ctx.clip();
       drawImageCover(ctx, img, px, py, photoW, photoH);
+      applyFilmTexture(ctx, px, py, photoW, photoH);
+      drawDateStamp(ctx, px, py, photoW, photoH, exifData.date);
       ctx.restore();
 
       ctx.save();
@@ -3378,6 +5358,8 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
         ctx.restore();
       }
       drawImageCover(ctx, img, px, py, photoW, photoH);
+      applyFilmTexture(ctx, px, py, photoW, photoH);
+      drawDateStamp(ctx, px, py, photoW, photoH, exifData.date);
 
       if (style === 'dark') {
         ctx.strokeStyle = 'rgba(255,255,255,0.14)';
@@ -3391,26 +5373,21 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       const textMain = isDarkBg ? '#F4F4F5' : '#18181B';
       const textSub = isDarkBg ? 'rgba(244,244,245,0.68)' : '#63636B';
       const barCenterY = py + photoH + padBottom * 0.52;
-      const techStr = [state.exif.focal, state.exif.aperture, state.exif.shutter, state.exif.iso]
+      const techStr = [exifData.focal, exifData.aperture, exifData.shutter, exifData.iso]
         .filter(Boolean).join('  ·  ');
 
       if (style === 'polaroid') {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        if (state.showRedDot) {
-          ctx.fillStyle = '#E63946';
-          ctx.beginPath();
-          ctx.arc(cw / 2, barCenterY - 62, 7, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        drawBrandAccent(ctx, state.brandAccent, cw / 2, barCenterY - 62, 'centered');
         ctx.fillStyle = textMain;
         ctx.font = '700 38px system-ui, -apple-system, sans-serif';
-        ctx.fillText(state.exif.camera || 'FILM CAMERA', cw / 2, barCenterY - 14);
+        ctx.fillText(exifData.camera || 'FILM CAMERA', cw / 2, barCenterY - 14);
 
         ctx.fillStyle = textSub;
         ctx.font = '500 26px ui-monospace, SFMono-Regular, Menlo, monospace';
-        const subLine = state.showLocation && state.exif.location
-          ? `${techStr}   |   ${state.exif.location}`
+        const subLine = state.showLocation && exifData.location
+          ? `${techStr}   |   ${exifData.location}`
           : techStr;
         ctx.fillText(subLine, cw / 2, barCenterY + 34);
 
@@ -3436,26 +5413,20 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
 
         const yAnchor = style === 'glass' ? py + photoH + 109 : barCenterY;
         let camX = leftX + (style === 'glass' ? 28 : 0);
-        const hasLoc = state.showLocation && state.exif.location;
+        const hasLoc = state.showLocation && exifData.location;
 
-        if (state.showRedDot) {
-          ctx.fillStyle = '#E63946';
-          ctx.beginPath();
-          ctx.arc(camX + 10, yAnchor - (hasLoc ? 14 : 0), 10, 0, Math.PI * 2);
-          ctx.fill();
-          camX += 34;
-        }
+        camX += drawBrandAccent(ctx, state.brandAccent, camX, yAnchor - (hasLoc ? 10 : 0), 'left');
 
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = textMain;
         ctx.font = '700 34px system-ui, -apple-system, sans-serif';
-        ctx.fillText(state.exif.camera || 'CAMERA', camX, yAnchor - (hasLoc ? 14 : 0));
+        ctx.fillText(exifData.camera || 'CAMERA', camX, yAnchor - (hasLoc ? 14 : 0));
 
         if (hasLoc) {
           ctx.fillStyle = textSub;
           ctx.font = '500 22px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillText(state.exif.location, camX, yAnchor + 24);
+          ctx.fillText(exifData.location, camX, yAnchor + 24);
         }
 
         const rx = rightX - (style === 'glass' ? 28 : 0);
@@ -3472,7 +5443,9 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       }
     }
 
-    document.getElementById('statusResLabel').textContent = `${cw} × ${ch} px`;
+    if (updateStatus) {
+      document.getElementById('statusResLabel').textContent = `${cw} × ${ch} px`;
+    }
   }
 
   /* ========================
@@ -3523,6 +5496,8 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     ctx.rect(areaX, areaY, areaW, areaH);
     ctx.clip();
     ctx.drawImage(img, dx, dy, drawW, drawH);
+    applyFilmTexture(ctx, areaX, areaY, areaW, areaH);
+    drawDateStamp(ctx, areaX, areaY, areaW, areaH, state.exif.date);
     ctx.restore();
 
     if (state.showExif) {
@@ -3540,13 +5515,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       const subCol = isPaper ? '#63636B' : 'rgba(244,244,245,0.72)';
       let lx = 76;
 
-      if (state.showRedDot) {
-        ctx.fillStyle = '#E63946';
-        ctx.beginPath();
-        ctx.arc(lx + 10, barY, 10, 0, Math.PI * 2);
-        ctx.fill();
-        lx += 34;
-      }
+      lx += drawBrandAccent(ctx, state.brandAccent, lx, barY, 'left');
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -3709,11 +5678,12 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   ======================== */
   function render(immediateSlices = false) {
     if (!currentImage) return;
+    const t = uiText(state.lang);
 
     if (state.mode === 'exif') {
-      renderExifFrame(mainCanvas, currentImage);
+      renderExifFrame(mainCanvas, currentImage, state.exif, true);
       mainCanvas.classList.remove('pannable');
-      document.getElementById('statusModeLabel').textContent = 'EXIF Archival Frame';
+      document.getElementById('statusModeLabel').textContent = t.statusExifMode;
     } else {
       lastCarouselCleanCanvas = buildCarouselCleanCanvas(state.carouselPages, currentImage);
       mainCanvas.width = lastCarouselCleanCanvas.width;
@@ -3723,7 +5693,8 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
         drawCarouselGuides(mainCtx, state.carouselPages, lastCarouselCleanCanvas.height);
       }
       mainCanvas.classList.add('pannable');
-      document.getElementById('statusModeLabel').textContent = `IG 4:5 × ${state.carouselPages} Seamless`;
+      document.getElementById('statusModeLabel').textContent =
+        t.statusCarouselMode.replace('{n}', String(state.carouselPages));
       document.getElementById('statusResLabel').textContent = `${state.carouselPages * 1080} × 1350 px`;
 
       if (immediateSlices || state.carouselSubView === 'ig') {
@@ -3738,6 +5709,23 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   /* ========================
      SAMPLE ROLL & UI SYNC
   ======================== */
+  function allSourcesCount() {
+    return sampleSources.length + customPhotos.length;
+  }
+
+  function updateBatchUi() {
+    const t = uiText(state.lang);
+    const count = customPhotos.length;
+    const clearBtn = document.getElementById('btnClearUploads');
+    if (clearBtn) clearBtn.classList.toggle('hidden', count === 0);
+    const batchBtn = document.getElementById('btnBatchExport');
+    const batchText = document.getElementById('batchExportText');
+    if (batchBtn && batchText) {
+      batchBtn.classList.toggle('hidden', !(state.mode === 'exif' && count >= 2));
+      batchText.textContent = t.batchExport.replace('{n}', String(count));
+    }
+  }
+
   function initSamples() {
     sampleSources.push(generateKyotoPhoto(), generateBlueHourPhoto(), generateCafePhoto());
     selectSample(0, true);
@@ -3746,58 +5734,81 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   function renderSampleThumbs() {
     const t = uiText(state.lang);
     sampleGrid.replaceChildren();
-    sampleSources.forEach((src, idx) => {
+    const entries = [
+      ...sampleSources.map((src, i) => ({ canvas: src, label: t.samples[i] })),
+      ...customPhotos.map((item, i) => ({ canvas: item.canvas, label: customPhotos.length > 1 ? `${t.myPhoto} ${i + 1}` : t.myPhoto }))
+    ];
+    entries.forEach((entry, idx) => {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'sample-item' + (idx === state.sampleIndex ? ' active' : '');
       item.setAttribute('aria-pressed', idx === state.sampleIndex ? 'true' : 'false');
       const img = document.createElement('img');
-      img.setAttribute('src', src.toDataURL('image/jpeg', 0.72));
-      const labelText = idx < 3 ? t.samples[idx] : t.myPhoto;
-      img.alt = labelText;
+      img.setAttribute('src', entry.canvas.toDataURL('image/jpeg', 0.72));
+      img.alt = entry.label;
       const lbl = document.createElement('div');
       lbl.className = 'sample-label';
-      lbl.textContent = labelText;
+      lbl.textContent = entry.label;
       item.append(img, lbl);
       item.addEventListener('click', () => selectSample(idx, false));
       sampleGrid.appendChild(item);
     });
+    updateBatchUi();
   }
 
   function selectSample(idx, skipThumbRebuild) {
-    state.sampleIndex = idx;
-    currentImage = sampleSources[idx];
-    if (idx < SAMPLES_META.length) {
-      const m = SAMPLES_META[idx];
+    const total = allSourcesCount();
+    const clamped = Math.max(0, Math.min(total - 1, idx));
+    state.sampleIndex = clamped;
+    if (clamped < sampleSources.length) {
+      currentImage = sampleSources[clamped];
+      const m = SAMPLES_META[clamped];
       state.exif = {
         camera: m.camera,
         focal: m.focal,
         aperture: m.aperture,
         shutter: m.shutter,
         iso: m.iso,
-        location: m.location
+        location: m.location,
+        date: m.date
       };
       state.exifReadFromFile = false;
-      syncExifInputs();
+    } else {
+      const photo = customPhotos[clamped - sampleSources.length];
+      currentImage = photo.canvas;
+      state.exif = { ...photo.exif };
+      state.exifReadFromFile = photo.exifReadFromFile;
     }
-    document.getElementById('exifSourceBadge').classList.toggle('hidden', !state.exifReadFromFile || idx < 3);
+    syncExifInputs();
+    document.getElementById('exifSourceBadge').classList.toggle('hidden', !state.exifReadFromFile || clamped < sampleSources.length);
     resetComposition(true);
     if (!skipThumbRebuild) {
       document.querySelectorAll('.sample-item').forEach((el, i) => {
-        el.classList.toggle('active', i === idx);
-        el.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+        el.classList.toggle('active', i === clamped);
+        el.setAttribute('aria-pressed', i === clamped ? 'true' : 'false');
       });
     }
+    updateBatchUi();
     render(true);
   }
 
   function syncExifInputs() {
-    document.getElementById('inCamera').value = state.exif.camera;
-    document.getElementById('inFocal').value = state.exif.focal;
-    document.getElementById('inAperture').value = state.exif.aperture;
-    document.getElementById('inShutter').value = state.exif.shutter;
-    document.getElementById('inIso').value = state.exif.iso;
-    document.getElementById('inLocation').value = state.exif.location;
+    document.getElementById('inCamera').value = state.exif.camera || '';
+    document.getElementById('inFocal').value = state.exif.focal || '';
+    document.getElementById('inAperture').value = state.exif.aperture || '';
+    document.getElementById('inShutter').value = state.exif.shutter || '';
+    document.getElementById('inIso').value = state.exif.iso || '';
+    document.getElementById('inLocation').value = state.exif.location || '';
+    document.getElementById('inDate').value = state.exif.date || '';
+  }
+
+  function updateLookSummary() {
+    const el = document.getElementById('lookSummary');
+    if (el) el.textContent = `${state.filmGrain}% · ${state.filmVignette}%`;
+    document.getElementById('grainVal').textContent = `${state.filmGrain}%`;
+    document.getElementById('vignetteVal').textContent = `${state.filmVignette}%`;
+    document.getElementById('sliderGrain').value = String(state.filmGrain);
+    document.getElementById('sliderVignette').value = String(state.filmVignette);
   }
 
   function syncControlsFromPrefs() {
@@ -3821,11 +5832,17 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    document.querySelectorAll('#accentRow .accent-opt').forEach(b => {
+      const active = b.dataset.accent === state.brandAccent;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
     document.getElementById('chkShowExif').checked = state.showExif;
-    document.getElementById('chkShowRedDot').checked = state.showRedDot;
     document.getElementById('chkShowLocation').checked = state.showLocation;
+    document.getElementById('chkShowDate').checked = state.showDateStamp;
     document.getElementById('chkShowArchive').checked = state.showArchiveMark;
     document.getElementById('chkShowGuides').checked = state.showGuides;
+    updateLookSummary();
   }
 
   function resetComposition(silent) {
@@ -3867,6 +5884,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
 
     document.getElementById('exportBtnText').textContent =
       isCarousel ? uiText(state.lang).exportCarousel : uiText(state.lang).exportExif;
+    updateBatchUi();
     render(true);
   }
 
@@ -3923,13 +5941,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     });
   }
 
-  async function handleFile(file) {
-    const t = uiText(state.lang);
-    if (!file || !file.type.startsWith('image/')) {
-      showToast(t.toastInvalidFile);
-      return;
-    }
-
+  async function decodeSinglePhoto(file) {
     let parsedExif = null;
     try {
       const headSlice = file.slice(0, Math.min(file.size, 262144));
@@ -3939,35 +5951,81 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       parsedExif = null;
     }
 
-    try {
-      const drawable = await loadDrawable(file);
-      const canvas = downscaleToCanvas(drawable);
-      if (typeof drawable.close === 'function') drawable.close();
+    const drawable = await loadDrawable(file);
+    const canvas = downscaleToCanvas(drawable);
+    if (typeof drawable.close === 'function') drawable.close();
 
-      if (sampleSources.length > 3) sampleSources[3] = canvas;
-      else sampleSources.push(canvas);
-      state.hasCustomPhoto = true;
-
-      if (parsedExif) {
-        state.exif = {
-          camera: parsedExif.camera || state.exif.camera,
+    const exif = parsedExif
+      ? {
+          camera: parsedExif.camera || '',
           focal: parsedExif.focal || '',
           aperture: parsedExif.aperture || '',
           shutter: parsedExif.shutter || '',
           iso: parsedExif.iso || '',
-          location: ''
+          location: '',
+          date: parsedExif.date || todayFilmDate()
+        }
+      : {
+          camera: state.exif.camera || 'FILM CAMERA',
+          focal: state.exif.focal || '',
+          aperture: state.exif.aperture || '',
+          shutter: state.exif.shutter || '',
+          iso: state.exif.iso || '',
+          location: '',
+          date: todayFilmDate()
         };
-        state.exifReadFromFile = true;
-        syncExifInputs();
-      } else {
-        state.exifReadFromFile = false;
-      }
 
-      renderSampleThumbs();
-      selectSample(3, false);
-      showToast(parsedExif ? t.toastUploadedExif : t.toastUploaded);
-    } catch {
+    return { canvas, exif, exifReadFromFile: Boolean(parsedExif) };
+  }
+
+  async function handleFiles(fileList) {
+    const t = uiText(state.lang);
+    const incoming = [...(fileList || [])].filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!incoming.length) {
       showToast(t.toastInvalidFile);
+      return;
+    }
+
+    const isBatch = incoming.length > 1;
+    let limited = false;
+    let toProcess = incoming;
+    if (toProcess.length > MAX_BATCH_PHOTOS) {
+      toProcess = toProcess.slice(0, MAX_BATCH_PHOTOS);
+      limited = true;
+    }
+
+    const loaded = [];
+    for (const file of toProcess) {
+      try {
+        loaded.push(await decodeSinglePhoto(file));
+      } catch {
+        /* skip unreadable file */
+      }
+    }
+    if (!loaded.length) {
+      showToast(t.toastInvalidFile);
+      return;
+    }
+
+    if (isBatch) {
+      customPhotos.length = 0;
+      for (const item of loaded) customPhotos.push(item);
+      renderSampleThumbs();
+      selectSample(sampleSources.length, false);
+      showToast(
+        (limited ? t.toastBatchLimit : t.toastBatchLoaded).replace('{n}', String(loaded.length))
+      );
+    } else {
+      const single = loaded[0];
+      if (customPhotos.length >= MAX_BATCH_PHOTOS) {
+        customPhotos[customPhotos.length - 1] = single;
+      } else {
+        customPhotos.push(single);
+      }
+      const targetIdx = sampleSources.length + customPhotos.length - 1;
+      renderSampleThumbs();
+      selectSample(targetIdx, false);
+      showToast(single.exifReadFromFile ? t.toastUploadedExif : t.toastUploaded);
     }
   }
 
@@ -4065,8 +6123,15 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
 
   document.getElementById('btnUpload').addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', e => {
-    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    if (e.target.files && e.target.files.length) handleFiles(e.target.files);
     e.target.value = '';
+  });
+
+  document.getElementById('btnClearUploads').addEventListener('click', () => {
+    customPhotos.length = 0;
+    renderSampleThumbs();
+    selectSample(0, false);
+    showToast(uiText(state.lang).toastClearedUploads);
   });
 
   ['dragenter', 'dragover'].forEach(ev => {
@@ -4084,8 +6149,8 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     });
   });
   dropZone.addEventListener('drop', e => {
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      handleFiles(e.dataTransfer.files);
     }
   });
 
@@ -4093,15 +6158,14 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     const items = e.clipboardData && e.clipboardData.items;
     if (!items) return;
+    const pastedFiles = [];
     for (const item of items) {
       if (item.type && item.type.startsWith('image/')) {
         const file = item.getAsFile();
-        if (file) {
-          handleFile(file);
-          break;
-        }
+        if (file) pastedFiles.push(file);
       }
     }
+    if (pastedFiles.length) handleFiles(pastedFiles);
   });
 
   document.querySelectorAll('#frameGrid .frame-option').forEach(btn => {
@@ -4156,6 +6220,43 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     });
   });
 
+  document.querySelectorAll('#accentRow .accent-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.brandAccent = btn.dataset.accent;
+      document.querySelectorAll('#accentRow .accent-opt').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      savePrefs();
+      render(true);
+    });
+  });
+
+  document.getElementById('sliderGrain').addEventListener('input', e => {
+    state.filmGrain = clampInt(e.target.value, 0, 100, 0);
+    document.getElementById('grainVal').textContent = `${state.filmGrain}%`;
+    document.getElementById('lookSummary').textContent = `${state.filmGrain}% · ${state.filmVignette}%`;
+    savePrefs();
+    render();
+  });
+
+  document.getElementById('sliderVignette').addEventListener('input', e => {
+    state.filmVignette = clampInt(e.target.value, 0, 100, 0);
+    document.getElementById('vignetteVal').textContent = `${state.filmVignette}%`;
+    document.getElementById('lookSummary').textContent = `${state.filmGrain}% · ${state.filmVignette}%`;
+    savePrefs();
+    render();
+  });
+
+  document.getElementById('btnResetLook').addEventListener('click', () => {
+    state.filmGrain = 0;
+    state.filmVignette = 0;
+    updateLookSummary();
+    savePrefs();
+    render(true);
+  });
+
   document.getElementById('btnResetCompose').addEventListener('click', () => resetComposition(false));
 
   document.getElementById('sliderPanX').addEventListener('input', e => {
@@ -4205,18 +6306,23 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     ['inAperture', 'aperture'],
     ['inShutter', 'shutter'],
     ['inIso', 'iso'],
-    ['inLocation', 'location']
+    ['inLocation', 'location'],
+    ['inDate', 'date']
   ];
   for (const [id, key] of inputMap) {
     document.getElementById(id).addEventListener('input', e => {
       state.exif[key] = e.target.value;
+      if (state.sampleIndex >= sampleSources.length) {
+        const photo = customPhotos[state.sampleIndex - sampleSources.length];
+        if (photo) photo.exif[key] = e.target.value;
+      }
       render();
     });
   }
 
   document.getElementById('chkShowExif').addEventListener('change', e => { state.showExif = e.target.checked; savePrefs(); render(true); });
-  document.getElementById('chkShowRedDot').addEventListener('change', e => { state.showRedDot = e.target.checked; savePrefs(); render(true); });
   document.getElementById('chkShowLocation').addEventListener('change', e => { state.showLocation = e.target.checked; savePrefs(); render(true); });
+  document.getElementById('chkShowDate').addEventListener('change', e => { state.showDateStamp = e.target.checked; savePrefs(); render(true); });
   document.getElementById('chkShowArchive').addEventListener('change', e => { state.showArchiveMark = e.target.checked; savePrefs(); render(true); });
   document.getElementById('chkShowGuides').addEventListener('change', e => { state.showGuides = e.target.checked; savePrefs(); render(); });
 
@@ -4285,13 +6391,34 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     }
   });
 
+  document.getElementById('btnBatchExport').addEventListener('click', () => {
+    if (customPhotos.length < 2) return;
+    const t = uiText(state.lang);
+    const btn = document.getElementById('btnBatchExport');
+    btn.disabled = true;
+    const off = document.createElement('canvas');
+    const items = [...customPhotos];
+    items.forEach((item, idx) => {
+      setTimeout(() => {
+        renderExifFrame(off, item.canvas, item.exif, false);
+        const num = String(idx + 1).padStart(2, '0');
+        downloadDataUrl(off.toDataURL('image/png'), `FilmCarousel-EXIF-${state.frameStyle}-${num}.png`);
+        if (idx === items.length - 1) {
+          btn.disabled = false;
+          showToast(t.toastBatchExport.replace('{n}', String(items.length)));
+        }
+      }, idx * 280);
+    });
+  });
+
   btnShareOutput.addEventListener('click', shareCurrentOutput);
 
   /* ========================
      EXPOSED HOOKS & BOOTSTRAP
   ======================== */
-  window.filmCarouselCanUpdate = () => !state.hasCustomPhoto;
+  window.filmCarouselCanUpdate = () => customPhotos.length === 0;
   window.filmCarouselParseExif = parseJpegExif;
+  window.filmCarouselFormatDate = formatExifDate;
 
   const versionEl = document.getElementById('version');
   if (versionEl && typeof RELEASE === 'string') versionEl.textContent = RELEASE;

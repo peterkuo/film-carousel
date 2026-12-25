@@ -194,7 +194,9 @@ html, body {
 
 .lang-select {
   padding-inline: 10px 8px;
-  max-width: 124px;
+  min-width: 112px;
+  max-width: 156px;
+  white-space: nowrap;
   background-color: var(--bg-surface);
   color: var(--text-primary);
 }
@@ -854,6 +856,126 @@ html, body {
   border-color: var(--text-primary);
 }
 
+/* Brand Signature Accent Bar */
+.accent-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.accent-opt {
+  min-height: 36px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.accent-opt:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.accent-opt.active {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.accent-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+}
+.accent-swatch-none {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+}
+.accent-swatch-leica {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #E63946;
+}
+.accent-swatch-hasselblad {
+  width: 5px;
+  height: 12px;
+  border-radius: 1.5px;
+  background: #FF6A00;
+}
+.accent-swatch-fujifilm {
+  width: 11px;
+  height: 6px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #00A859 0 76%, #E60012 76% 100%);
+}
+
+/* Collapsible Film Texture Details */
+.panel-details {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+.panel-details-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.panel-details-summary::-webkit-details-marker {
+  display: none;
+}
+.panel-details-summary::after {
+  content: "▸";
+  font-size: 11px;
+  color: var(--text-secondary);
+  transition: transform var(--transition-fast);
+  margin-inline-start: 4px;
+}
+.panel-details[open] .panel-details-summary::after {
+  transform: rotate(90deg);
+}
+.details-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-inline-start: auto;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.panel-details-body {
+  padding: 4px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+.align-self-end {
+  align-self: flex-end;
+}
+
 /* EXIF Form Inputs */
 .exif-grid {
   display: grid;
@@ -1033,6 +1155,26 @@ input[type="range"]::-moz-range-thumb {
   opacity: 0.65;
   cursor: wait;
   transform: none;
+}
+
+.cta-batch {
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+.cta-batch:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-red);
 }
 
 .cta-share {
@@ -1294,10 +1436,10 @@ dialog::backdrop {
     gap: 8px;
   }
   .topbar-brand {
-    max-width: calc(100% - 170px);
+    max-width: calc(100% - 196px);
   }
   .topbar-actions {
-    gap: 6px;
+    gap: 5px;
   }
   .top-pill {
     height: 32px;
@@ -1312,9 +1454,11 @@ dialog::backdrop {
     padding: 0;
   }
   .lang-select {
-    max-width: 96px;
+    min-width: 7.4rem;
+    max-width: 8.6rem;
     padding-inline: 6px 4px;
     font-size: 11.5px;
+    white-space: nowrap;
   }
   .help-pill {
     width: 32px;
@@ -1379,6 +1523,7 @@ dialog::backdrop {
     font-size: 9.5px;
   }
   .lang-select {
-    max-width: 82px;
+    min-width: 6.8rem;
+    max-width: 7.4rem;
   }
 }

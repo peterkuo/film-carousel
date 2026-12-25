@@ -26,8 +26,9 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 shell languages and complete en + zh-TW UI translations', () => {
+test('18 shell languages and complete 18-language UI translations', () => {
   assert.equal(Object.keys(messages).length, 18);
+  assert.equal(Object.keys(UI_TEXT).length, 18);
   for (const [lang, t] of Object.entries(messages)) {
     assert.equal(detectLanguage([lang]), lang);
     for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
@@ -38,14 +39,21 @@ test('18 shell languages and complete en + zh-TW UI translations', () => {
   assert.equal(detectLanguage(['zh-Hans-HK']), 'zh-CN');
   assert.equal(detectLanguage([], 'fr-CA'), 'fr');
 
-  for (const key of Object.keys(UI_TEXT.en)) {
-    assert.ok(UI_TEXT['zh-TW'][key], 'Missing zh-TW UI key: ' + key);
+  for (const lang of Object.keys(messages)) {
+    const ui = UI_TEXT[lang];
+    assert.ok(ui, 'Missing UI_TEXT locale: ' + lang);
+    for (const key of Object.keys(UI_TEXT.en)) {
+      if (key === 'samples') {
+        assert.ok(Array.isArray(ui.samples) && ui.samples.length === 3, lang + ' samples');
+      } else {
+        assert.ok(ui[key]?.trim(), `Missing ${lang} UI key: ${key}`);
+      }
+    }
+    for (const [, field] of read('index.html').matchAll(/data-ui="([^"]+)"/g)) {
+      assert.ok(ui[field]?.trim(), `Missing ${lang} data-ui: ${field}`);
+    }
   }
-  for (const [, field] of read('index.html').matchAll(/data-ui="([^"]+)"/g)) {
-    assert.ok(UI_TEXT.en[field], 'Missing en data-ui: ' + field);
-    assert.ok(UI_TEXT['zh-TW'][field], 'Missing zh-TW data-ui: ' + field);
-  }
-  assert.equal(uiText('ja').modeExif, UI_TEXT.en.modeExif);
+  assert.equal(uiText('ja').modeExif, UI_TEXT.ja.modeExif);
 });
 
 test('one portable file with same version, full license, and only R042 directory link', () => {
@@ -408,18 +416,21 @@ test('JPEG EXIF parser stays local and rejects malformed buffers safely', () => 
       Date, setTimeout, clearTimeout,
       messages, UI_TEXT, matchLanguage, detectLanguage, uiText, RELEASE: 'v001'
     });
-    return win.filmCarouselParseExif;
+    return { parse: win.filmCarouselParseExif, formatDate: win.filmCarouselFormatDate };
   };
-  const parse = makeStub();
+  const { parse, formatDate } = makeStub();
   assert.equal(parse(null), null);
   assert.equal(parse(new Uint8Array([1, 2, 3]).buffer), null);
+  assert.equal(formatDate('2026:12:25 09:30:00'), "'26 12 25");
+  assert.equal(formatDate('2025-01-09'), "'25 01 09");
+  assert.equal(formatDate('bad-date'), '');
 
-  // Build a minimal valid JPEG with APP1 Exif (LE: Make=FUJIFILM, Model=X100VI, FNumber=2.0, Exposure=1/500, ISO=400, Focal=23)
-  const buf = new ArrayBuffer(220);
+  // Build a minimal valid JPEG with APP1 Exif (LE: Make=FUJIFILM, Model=X100VI, FNumber=2.0, Exposure=1/500, ISO=400, Focal=23, DateTimeOriginal)
+  const buf = new ArrayBuffer(260);
   const v = new DataView(buf);
   v.setUint16(0, 0xFFD8, false);
   v.setUint16(2, 0xFFE1, false);
-  v.setUint16(4, 210, false);
+  v.setUint16(4, 250, false);
   // "Exif\0\0"
   [0x45, 0x78, 0x69, 0x66, 0x00, 0x00].forEach((b, i) => v.setUint8(6 + i, b));
   const t = 12;
@@ -441,16 +452,18 @@ test('JPEG EXIF parser stays local and rejects malformed buffers safely', () => 
   writeEntry(t + 34, 0x8769, 4, 1, exifIfdOff);
   [...'FUJIFILM\0'].forEach((ch, i) => v.setUint8(t + makeOff + i, ch.charCodeAt(0)));
   [...'X100VI\0'].forEach((ch, i) => v.setUint8(t + modelOff + i, ch.charCodeAt(0)));
-  // ExifIFD: 4 entries
-  v.setUint16(t + exifIfdOff, 4, true);
-  const expOff = 136, fOff = 144, focOff = 152;
+  // ExifIFD: 5 entries
+  v.setUint16(t + exifIfdOff, 5, true);
+  const expOff = 152, fOff = 160, focOff = 168, dateOff = 176;
   writeEntry(t + exifIfdOff + 2, 0x829A, 5, 1, expOff);
   writeEntry(t + exifIfdOff + 14, 0x829D, 5, 1, fOff);
   writeEntry(t + exifIfdOff + 26, 0x8827, 3, 1, 400, true);
   writeEntry(t + exifIfdOff + 38, 0x920A, 5, 1, focOff);
+  writeEntry(t + exifIfdOff + 50, 0x9003, 2, 20, dateOff);
   v.setUint32(t + expOff, 1, true); v.setUint32(t + expOff + 4, 500, true);
   v.setUint32(t + fOff, 20, true); v.setUint32(t + fOff + 4, 10, true);
   v.setUint32(t + focOff, 23, true); v.setUint32(t + focOff + 4, 1, true);
+  [...'2026:12:25 09:30:00\0'].forEach((ch, i) => v.setUint8(t + dateOff + i, ch.charCodeAt(0)));
 
   const parsed = parse(buf);
   assert.deepEqual({ ...parsed }, {
@@ -458,6 +471,7 @@ test('JPEG EXIF parser stays local and rejects malformed buffers safely', () => 
     focal: '23mm',
     aperture: 'f/2.0',
     shutter: '1/500s',
-    iso: 'ISO 400'
+    iso: 'ISO 400',
+    date: "'26 12 25"
   });
 });
