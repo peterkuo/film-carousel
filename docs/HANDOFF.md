@@ -25,8 +25,9 @@
 - 2026-12-25 依最新版 `webapp-kit` 範本建立（`.webapp-kit` 與 `docs/WEBAPP-RULES.md` 已建立），符合 R030、R034、R042、R053、Beta 標記與安全區 `--top-gap` 規範。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- **Local 清單（`catalog.local` / `webApps.html`）**：**已登記並刷新完成**（顯示名稱 `FilmCarousel 膠片相框`，`version: v001`，本機網址 `http://127.0.0.1:4417/film-carousel/`、區網網址 `http://192.168.1.25:4417/film-carousel/`，已驗證 `version.js` 回傳 `const RELEASE = 'v001';`；因尚未建倉發布，`live.status` 顯示 `未設定`）。
-- **公開目錄 `webApps`**：**待補（前置阻塞）**——待 GitHub `createRepository` 頻率限制解除並完成 `peterkuo/film-carousel` 建倉與 Pages 部署後，再取得 `film-carousel,webApps` 鎖並執行收錄（`data-version-file data-beta`，`tools/directory-names.json` 已填齊 18 語系名稱）。
+- **Local 清單（`catalog.local` / `webApps.html`）**：已透過 `catalog.mjs --add` 登記為 `FilmCarousel 膠片相框`（`v001`）並完成 `--refresh` 刷新（區網 `http://192.168.1.25:4417/film-carousel/`、本機 `http://127.0.0.1:4417/film-carousel/`）。
+- **公開目錄 `webApps`**：**已收錄並推送發布 `v118`**（第 53 款、`app52` / `summary52`、分類 `writingTools`、標記 `data-version-file data-beta`，含 18 語系名稱與簡介、搜尋關鍵字、中英 SEO 介紹頁 `about/film-carousel/` & `about/zh-tw/film-carousel/` 及 SVG 卡片）；功能提交 `d4ec98d`，發布提交 `ffd1e7aad2ed3d6b4ad341b2f2e00470947a9467`，`webApps/tools/verify.mjs` **36 / 36 PASS**。
+- **待補**：`sitemap-sync` 與本機直連 `https://peterkuo.github.io/film-carousel/` HTTP GET 查驗因目前網路環境 DNS 解析 `*.github.io` 逾時暫列 `pending`；GitHub Pages 後端部署狀態已確認 `built` / `success`（deployment `8833905117`）。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -37,16 +38,9 @@ node tools/preview.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 本機 Git：獨立儲存庫 `main`，首次實作提交 `e1a412a`（`feat: initialize FilmCarousel v001 Beta`），已含完整 `v001 · Beta` 產品與 `offline.html`。
-- 遠端 GitHub 儲存庫：`https://github.com/peterkuo/film-carousel`（Public，尚未建立——2026-12-25T00:38Z–00:41Z 遭遇 GitHub `createRepository` 短時頻率限制 `You have created too many repositories, too quickly`，因帳號於 `00:09Z–00:29Z` 密集建立了 10 個新 Repo；核心與 GraphQL 配額正常 4991+/5000）。
-- Pages 來源（預定）：`main` / `/` → 正式網址：`https://peterkuo.github.io/film-carousel/`
-- 解除限制後的一鍵續推指令：
-```powershell
-Set-Location C:\projects\webApp\film-carousel
-gh repo create peterkuo/film-carousel --public --description "100% browser-local EXIF archival film frame studio and seamless IG 4:5 carousel slicer for phones, tablets, and desktops." --homepage "https://peterkuo.github.io/film-carousel/" --source . --remote origin --push
-gh api --method POST repos/peterkuo/film-carousel/pages -f "source[branch]=main" -f "source[path]=/"
-```
-- 待 Pages 狀態確認為 `built` / `success` 後，再以 `film-carousel,webApps` 雙鎖同步公開目錄 `webApps`（標記 `data-version-file data-beta`）並重新 `catalog.mjs --refresh`。
+- 儲存庫：`https://github.com/peterkuo/film-carousel`（Public，分支 `main`）
+- 實作首發提交：`e1a412a`（`feat: initialize FilmCarousel v001 Beta`）→ 發布提交：`5f119288a74e6036e05945d43f7ed2b8587210c2`
+- Pages 來源：`main` / `/` → 正式網址：`https://peterkuo.github.io/film-carousel/`（deployment `8833905117`：`status: built`, `state: success`, `https_enforced: true`）
 
 ## 如何查核線上版本與本機待發布內容
 - 比對 `version.js`、`index.html`、`git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`。
