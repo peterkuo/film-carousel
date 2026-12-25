@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#121212">
+  <meta name="description" content="FilmCarousel — 100% browser-local EXIF archival film frame studio and seamless IG 4:5 carousel slicer. Auto-reads JPEG EXIF, previews swipeable slides, and exports lossless PNGs with zero watermarks.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FilmCarousel">
+  <title>FilmCarousel</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <input type="file" id="fileInput" accept="image/*" class="hidden">
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-line" dir="ltr">
+        <span class="leica-dot" aria-hidden="true"></span>
+        <strong class="brand-name" id="brandName">FilmCarousel</strong>
+      </div>
+      <div class="meta-line" dir="ltr">
+        <small id="version">v001</small>
+        <span class="beta-tag">· Beta</span>
+        <span class="byline">by TaiOne</span>
+      </div>
+    </div>
+
+    <div class="mode-switcher" role="tablist" aria-label="Workspace mode">
+      <button type="button" class="mode-btn active" id="btnModeExif" data-mode="exif" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18h10"/></svg>
+        <span data-ui="modeExif">EXIF Film Frame</span>
+      </button>
+      <button type="button" class="mode-btn" id="btnModeCarousel" data-mode="carousel" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="6" height="16" rx="1"/><rect x="9" y="4" width="6" height="16" rx="1"/><rect x="16" y="4" width="6" height="16" rx="1"/></svg>
+        <span data-ui="modeCarousel">IG Seamless Slicer</span>
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="top-pill upload-btn" id="btnUpload">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="upload-label" data-ui="uploadBtn">Upload Photo</span>
+      </button>
+      <select id="language" class="top-pill lang-select" aria-label="Language"></select>
+      <button type="button" id="help" class="top-pill help-pill" aria-label="Help" aria-haspopup="dialog">?</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-area" aria-label="Canvas preview stage">
+      <div class="stage-toolbar">
+        <div class="stage-status">
+          <span class="status-chip"><span class="status-dot" aria-hidden="true"></span><span id="statusModeLabel" dir="ltr">EXIF Archival Frame</span></span>
+          <span id="statusResLabel" class="res-badge" dir="ltr">1800 × 1201 px</span>
+          <span id="exifSourceBadge" class="exif-source-badge hidden" dir="ltr">EXIF READ</span>
+        </div>
+
+        <div class="subview-tabs hidden" id="carouselViewTabs" role="tablist" aria-label="Carousel preview view">
+          <button type="button" class="subview-btn active" id="tabCropEditor" role="tab" aria-selected="true" data-ui="tabCrop">Crop Canvas</button>
+          <button type="button" class="subview-btn" id="tabIgPreview" role="tab" aria-selected="false" data-ui="tabIg">IG Swipe Preview</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="canvasStage">
+        <div class="canvas-wrapper" id="dropZone">
+          <canvas id="mainCanvas"></canvas>
+          <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+            <span data-ui="dropPrompt">Drop photo to load locally</span>
+          </div>
+        </div>
+        <div class="pan-hint hidden" id="panHint">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M19 9l3 3-3 3M9 19l3 3 3-3M2 12h20"/></svg>
+          <span data-ui="panHint">Drag horizontally on canvas to compose · Red dashed lines mark IG 4:5 cuts</span>
+        </div>
+        <div class="pan-hint stage-tip" id="exifDropHint">
+          <span data-ui="exifDropHint">Click Upload, drag &amp; drop, or paste (Ctrl+V / ⌘V) a local photo — EXIF auto-fills when present</span>
+        </div>
+      </div>
+
+      <div class="ig-simulator-wrap" id="igSimulatorWrap">
+        <div class="ig-phone">
+          <div class="ig-header">
+            <div class="ig-user">
+              <div class="ig-avatar" aria-hidden="true">FC</div>
+              <div>
+                <div class="ig-username" dir="ltr">film.carousel</div>
+                <div class="ig-loc" id="igLocLabel" dir="auto">KYOTO, JAPAN</div>
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="ig-more" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+          </div>
+          <div class="ig-viewport">
+            <div class="ig-track" id="igTrack"></div>
+            <div class="ig-counter" id="igCounter" dir="ltr">1 / 3</div>
+            <button type="button" class="ig-nav-arrow prev" id="igPrev" aria-label="Previous slide">‹</button>
+            <button type="button" class="ig-nav-arrow next" id="igNext" aria-label="Next slide">›</button>
+          </div>
+          <div class="ig-actions">
+            <div class="ig-action-left">
+              <button type="button" class="ig-heart-btn" id="igHeartBtn" aria-label="Like" aria-pressed="false">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </div>
+            <div class="ig-dots" id="igDots"></div>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="ig-caption">
+            <strong dir="ltr">film.carousel</strong><span id="igCaptionText">Seamless wide-angle film panorama. Swipe across →</span>
+            <span class="ig-exif-tag" id="igCaptionExif" dir="ltr">FUJIFILM X100VI · 23mm · f/2.0 · 1/500s · ISO 400</span>
+          </div>
+        </div>
+        <div class="pan-hint">
+          <span data-ui="igSwipeTip">Swipe or tap arrows to feel the seamless panorama transition</span>
+        </div>
+      </div>
+
+      <div class="slices-strip-section hidden" id="slicesStripSection">
+        <div class="slices-header">
+          <div class="slices-title">
+            <span class="leica-dot sm-dot" aria-hidden="true"></span>
+            <span data-ui="slicesPreviewTitle">Live Sliced Outputs (Click any slide to download 1080×1350 PNG)</span>
+          </div>
+        </div>
+        <div class="slices-grid" id="slicesGrid"></div>
+      </div>
+    </section>
+
+    <aside class="inspector" aria-label="Controls">
+      <div class="inspector-scroll">
+        <div class="panel-section">
+          <div class="section-label">
+            <span data-ui="secRoll">Film Roll Samples / Local</span>
+            <span class="mono-tag" dir="ltr">35MM RAW</span>
+          </div>
+          <div class="sample-grid" id="sampleGrid"></div>
+        </div>
+
+        <div id="controlsExif" class="control-stack">
+          <div class="panel-section">
+            <div class="section-label"><span data-ui="secFrameStyle">Film Frame Style</span></div>
+            <div class="frame-grid" id="frameGrid">
+              <button type="button" class="frame-option active" data-frame="leica" aria-pressed="true">
+                <div class="frame-mini-preview frame-mini-leica" aria-hidden="true"></div>
+                <span class="frame-name" data-ui="frameLeica">Leica Archival</span>
+              </button>
+              <button type="button" class="frame-option" data-frame="polaroid" aria-pressed="false">
+                <div class="frame-mini-preview frame-mini-polaroid" aria-hidden="true"></div>
+                <span class="frame-name" data-ui="framePolaroid">Polaroid Wide</span>
+              </button>
+              <button type="button" class="frame-option" data-frame="dark" aria-pressed="false">
+                <div class="frame-mini-preview frame-mini-dark" aria-hidden="true"></div>
+                <span class="frame-name" data-ui="frameDark">Darkroom Gallery</span>
+              </button>
+              <button type="button" class="frame-option" data-frame="glass" aria-pressed="false">
+                <div class="frame-mini-preview frame-mini-glass" aria-hidden="true"></div>
+                <span class="frame-name" data-ui="frameGlass">Frosted Glass</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-label"><span data-ui="secRatio">Output Aspect Ratio</span></div>
+            <div class="pill-row" id="exifRatioRow">
+              <button type="button" class="pill-opt active" data-ratio="auto" aria-pressed="true" data-ui="ratioAuto">Original</button>
+              <button type="button" class="pill-opt" data-ratio="4:5" aria-pressed="false">IG 4:5</button>
+              <button type="button" class="pill-opt" data-ratio="1:1" aria-pressed="false">1:1</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="controlsCarousel" class="control-stack hidden">
+          <div class="panel-section">
+            <div class="section-label"><span data-ui="secPages">IG 4:5 Slide Count</span></div>
+            <div class="pill-row" id="carouselPagesRow">
+              <button type="button" class="pill-opt" data-pages="2" aria-pressed="false" data-ui="pages2">2 Slides (8:5)</button>
+              <button type="button" class="pill-opt active" data-pages="3" aria-pressed="true" data-ui="pages3">3 Slides (12:5)</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-label"><span data-ui="secCarouselBg">Canvas Backdrop</span></div>
+            <div class="pill-row" id="carouselBgRow">
+              <button type="button" class="pill-opt active" data-bg="bleed" aria-pressed="true" data-ui="bgBleed">Full Bleed</button>
+              <button type="button" class="pill-opt" data-bg="paper" aria-pressed="false" data-ui="bgPaper">Paper Mat</button>
+              <button type="button" class="pill-opt" data-bg="dark" aria-pressed="false" data-ui="bgDark">Dark Mat</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-label">
+              <span data-ui="secCompose">Composition</span>
+              <button type="button" class="mini-reset-btn" id="btnResetCompose" data-ui="resetCompose">Reset</button>
+            </div>
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderPanX" data-ui="lblPanX">Horizontal Pan (X)</label>
+                <span class="slider-val" id="panXVal" dir="ltr">0%</span>
+              </div>
+              <input type="range" id="sliderPanX" min="-50" max="50" value="0" step="1">
+            </div>
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderZoom" data-ui="lblZoom">Zoom Scale</label>
+                <span class="slider-val" id="zoomVal" dir="ltr">100%</span>
+              </div>
+              <input type="range" id="sliderZoom" min="100" max="180" value="100" step="1">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-label">
+            <span data-ui="secExifData">EXIF Metadata</span>
+            <span class="mono-tag live-tag" dir="ltr">LIVE</span>
+          </div>
+          <div class="exif-grid">
+            <div class="exif-field full">
+              <label for="inCamera" data-ui="lblCamera">Camera Model</label>
+              <input type="text" id="inCamera" value="FUJIFILM X100VI" maxlength="48" autocomplete="off" dir="ltr">
+            </div>
+            <div class="exif-field">
+              <label for="inFocal" data-ui="lblFocal">Focal</label>
+              <input type="text" id="inFocal" value="23mm" maxlength="20" autocomplete="off" dir="ltr">
+            </div>
+            <div class="exif-field">
+              <label for="inAperture" data-ui="lblAperture">Aperture</label>
+              <input type="text" id="inAperture" value="f/2.0" maxlength="20" autocomplete="off" dir="ltr">
+            </div>
+            <div class="exif-field">
+              <label for="inShutter" data-ui="lblShutter">Shutter</label>
+              <input type="text" id="inShutter" value="1/500s" maxlength="20" autocomplete="off" dir="ltr">
+            </div>
+            <div class="exif-field">
+              <label for="inIso">ISO</label>
+              <input type="text" id="inIso" value="ISO 400" maxlength="20" autocomplete="off" dir="ltr">
+            </div>
+            <div class="exif-field full">
+              <label for="inLocation" data-ui="lblLocation">Location / Caption</label>
+              <input type="text" id="inLocation" value="KYOTO, JAPAN" maxlength="60" autocomplete="off" dir="auto">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-label"><span data-ui="secDetails">Display Options</span></div>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span data-ui="togExif">Show EXIF Bar</span>
+              <input type="checkbox" id="chkShowExif" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-row">
+              <span data-ui="togRedDot">Show Leica Red Dot</span>
+              <input type="checkbox" id="chkShowRedDot" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-row">
+              <span data-ui="togLocation">Show Location</span>
+              <input type="checkbox" id="chkShowLocation" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-row" id="rowShowArchive">
+              <span data-ui="togArchive">Show Archive Signature</span>
+              <input type="checkbox" id="chkShowArchive" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-row hidden" id="rowShowGuides">
+              <span data-ui="togGuides">Show Red Dashed Guides</span>
+              <input type="checkbox" id="chkShowGuides" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-footer">
+        <div class="cta-row">
+          <button type="button" class="cta-primary" id="btnExport">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="exportBtnText">Export High-Res PNG</span>
+          </button>
+          <button type="button" class="cta-share hidden" id="btnShareOutput" aria-label="Share image">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          </button>
+        </div>
+        <div class="cta-meta" id="exportMeta">100% Client-Side Canvas · Zero Compression</div>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <button id="shareAppBtn" type="button" class="dialog-share-btn" data-text="shareApp">Share app link</button>
+      <p class="help-para" id="helpIntro"></p>
+      <p class="help-para" id="helpExif"></p>
+      <p class="help-para" id="helpCarousel"></p>
+      <p class="help-para" id="helpPrivacy"></p>
+      <!-- web:install -->
+      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <span id="updateStatus" role="status"></span>
+      <a id="offline" href="./offline.html" download="film-carousel.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      </details>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+      <!-- /web:install -->
+      <footer>
+        <p data-text="author"></p>
+        <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
