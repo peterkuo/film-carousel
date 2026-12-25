@@ -29,8 +29,8 @@
 - 2026-12-25 核對 `webapp-kit` 規則（`b580bef6604c`），符合 R030、R034（5 段粗體）、R042（純文字 `by TaiOne`＋問號底部目錄連結）、R053、Beta 標記、`--top-gap` 安全區及 `#language` 寬度下限規範（桌機 `112px`／手機 `7.4rem`）。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- **Local 清單（`catalog.local` / `webApps.html`）**：登記為 `FilmCarousel 膠片相框`，本輪完成後待以 `catalog.mjs --refresh` 更新至 `v002`（見下方發布結果）。
-- **公開目錄 `webApps`**：`v001` 已於 `v118`（`ffd1e7a`，第 53 款、`app52` / `summary52`、`data-version-file data-beta`）收錄上線；`v002` 同步狀態見本輪發布收尾紀錄。
+- **Local 清單（`catalog.local` / `webApps.html`）**：**已刷新至 `v002`**（`updated: 2026-12-25T01:43:46.585Z`，名稱 `FilmCarousel 膠片相框`、本機 `http://192.168.1.25:4417/film-carousel/`、正式 `https://peterkuo.github.io/film-carousel/`；`live.status: "未能核對"` 因本機環境連線 `*.github.io` 逾時）。
+- **公開目錄 `webApps`**：`v001` 已於 `v118`（`ffd1e7a`，第 53 款、`app52` / `summary52`、`data-version-file data-beta`）收錄上線；**`v002` 待同步**（發布當下 `webApps` 寫入鎖由其他專案持有並排隊中，且本機直連 `*.github.io` 逾時）。待網路恢復與鎖空閒後於 `webapp-kit` 執行：`node tools/publish-app.mjs film-carousel --sync`（純版號與更新時間同步，R023）。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -42,8 +42,11 @@ node tools/preview.mjs
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`https://github.com/peterkuo/film-carousel`（Public，分支 `main`）
-- 歷史紀錄：`v001`（`e1a412a` → `5f11928` → `f0ceb4d`，Pages deployment `8833905117`）→ 本輪升級至 `v002 · Beta`。
+- 歷史紀錄：
+  - `v001 · Beta`：`e1a412a` → `5f11928` → `f0ceb4d`（Pages deployment `8833905117`，已自動封存為 `history/v001.html`）
+  - `v002 · Beta`：功能提交 `6ab229b` → 發布提交 `592898d1bb4b9eda7cd5d7ce8832597c4fc7a354`（Pages deployment `8834170896`：`status: built`, `state: success`, `updated_at: 2026-12-25T01:42:56Z`）
 - Pages 來源：`main` / `/` → 正式網址：`https://peterkuo.github.io/film-carousel/`
+- 線上查驗備註：GitHub API 已確認 `592898d` 部署成功；目前本機環境直連 `https://peterkuo.github.io/film-carousel/version.js` 逾時（與 `v001` 相同之環境限制），未直連核對 HTTP 回應。
 
 ## 如何查核線上版本與本機待發布內容
 - 比對 `version.js`、`index.html`、`git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main`。
