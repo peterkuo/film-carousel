@@ -678,7 +678,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG Seamless Slicer: ",
     "helpCarouselBody": "Drag directly on the canvas to avoid slicing faces along the red dashed cut lines, preview the swipe in the phone frame, then export individual 1080×1350 PNGs or all slides in sequence.",
     "helpPrivacyHead": "Privacy & local processing: ",
-    "helpPrivacyBody": "Your photos never leave your device. GPS data is never placed on frames, and Canvas re-encoding strips original metadata on export. Only UI preferences stay in local storage."
+    "helpPrivacyBody": "Your photos never leave your device. GPS data is never placed on frames, and Canvas re-encoding strips original metadata on export. Only UI preferences stay in local storage.",
+    "shareLink": "Share",
+    "undo": "Undo",
+    "toastUndone": "Restored uploaded photos.",
+    "errorTitle": "Something went wrong. Your photos stay on your device.",
+    "errorReset": "Reset settings",
+    "errorReload": "Reload"
   },
   "zh-TW": {
     "appName": "FilmCarousel 膠片相框",
@@ -775,7 +781,13 @@ const UI_TEXT = {
     "helpCarouselHead": "無縫輪播切片：",
     "helpCarouselBody": "可直接左右拖曳畫布避開人物壓線，並切換「模擬 IG 滑動預覽」驗收手感。點下方單張卡片即可個別下載 1080×1350 PNG。",
     "helpPrivacyHead": "隱私與本地運算：",
-    "helpPrivacyBody": "照片全程不離開你的裝置，絕不上傳伺服器；預設不把 GPS 座標印上相框，且透過 Canvas 重繪會自動剝離原始中繼資料。瀏覽器僅記憶語言與版面偏好。"
+    "helpPrivacyBody": "照片全程不離開你的裝置，絕不上傳伺服器；預設不把 GPS 座標印上相框，且透過 Canvas 重繪會自動剝離原始中繼資料。瀏覽器僅記憶語言與版面偏好。",
+    "shareLink": "分享",
+    "undo": "復原",
+    "toastUndone": "已復原上傳的照片。",
+    "errorTitle": "發生未預期錯誤，照片仍安全留在裝置本機。",
+    "errorReset": "重設設定",
+    "errorReload": "重新載入"
   },
   "zh-CN": {
     "appName": "FilmCarousel 胶片相框",
@@ -872,7 +884,13 @@ const UI_TEXT = {
     "helpCarouselHead": "无缝轮播切片：",
     "helpCarouselBody": "可直接左右拖拽画布避开人物压线，并切换“模拟 IG 滑动预览”确认效果。点击下方单张卡片即可单独下载 1080×1350 PNG。",
     "helpPrivacyHead": "隐私与本地运算：",
-    "helpPrivacyBody": "照片全程不离开你的设备，绝不上传服务器；默认不将 GPS 坐标印上相框，且通过 Canvas 重绘自动剥离原始元数据。浏览器仅记住语言与界面偏好。"
+    "helpPrivacyBody": "照片全程不离开你的设备，绝不上传服务器；默认不将 GPS 坐标印上相框，且通过 Canvas 重绘自动剥离原始元数据。浏览器仅记住语言与界面偏好。",
+    "shareLink": "分享",
+    "undo": "撤销",
+    "toastUndone": "已恢复上传的照片。",
+    "errorTitle": "发生未预期错误，照片仍安全留在本机。",
+    "errorReset": "重置设置",
+    "errorReload": "重新加载"
   },
   "ja": {
     "appName": "FilmCarousel フィルム枠",
@@ -969,7 +987,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG シームレス分割：",
     "helpCarouselBody": "赤い破線を避けてドラッグで構図を決め、スマホ枠でスワイプ確認してから 1080×1350 PNG を保存できます。",
     "helpPrivacyHead": "プライバシー：",
-    "helpPrivacyBody": "写真は端末から送信されません。GPS 座標は枠に印字されず、Canvas 再描画で元メタデータも除去されます。"
+    "helpPrivacyBody": "写真は端末から送信されません。GPS 座標は枠に印字されず、Canvas 再描画で元メタデータも除去されます。",
+    "shareLink": "共有",
+    "undo": "元に戻す",
+    "toastUndone": "追加した写真を復元しました。",
+    "errorTitle": "予期しないエラーが発生しました。写真は端末に残っています。",
+    "errorReset": "設定をリセット",
+    "errorReload": "再読み込み"
   },
   "ko": {
     "appName": "FilmCarousel 필름 프레임",
@@ -1066,7 +1090,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG 연속 분할: ",
     "helpCarouselBody": "빨간 점선을 피해 드래그로 구도를 잡고 스마트폰 프레임에서 스와이프를 확인한 뒤 1080×1350 PNG를 저장하세요.",
     "helpPrivacyHead": "개인정보 보호: ",
-    "helpPrivacyBody": "사진은 기기 밖으로 전송되지 않으며 GPS 정보는 프레임에 표시되지 않습니다. Canvas 재인코딩으로 원본 메타데이터도 제거됩니다."
+    "helpPrivacyBody": "사진은 기기 밖으로 전송되지 않으며 GPS 정보는 프레임에 표시되지 않습니다. Canvas 재인코딩으로 원본 메타데이터도 제거됩니다.",
+    "shareLink": "공유",
+    "undo": "실행 취소",
+    "toastUndone": "업로드한 사진을 복구했습니다.",
+    "errorTitle": "예기치 않은 오류가 발생했습니다. 사진은 기기에 안전하게 남아 있습니다.",
+    "errorReset": "설정 초기화",
+    "errorReload": "새로고침"
   },
   "es": {
     "appName": "FilmCarousel Marcos EXIF",
@@ -1163,7 +1193,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Divisor continuo IG: ",
     "helpCarouselBody": "Arrastra el lienzo para evitar cortar rostros en las líneas rojas, prueba el deslizamiento y guarda PNG de 1080×1350.",
     "helpPrivacyHead": "Privacidad: ",
-    "helpPrivacyBody": "Tus fotos nunca salen del dispositivo. No se imprime GPS y Canvas elimina los metadatos originales al exportar."
+    "helpPrivacyBody": "Tus fotos nunca salen del dispositivo. No se imprime GPS y Canvas elimina los metadatos originales al exportar.",
+    "shareLink": "Compartir",
+    "undo": "Deshacer",
+    "toastUndone": "Fotos subidas restauradas.",
+    "errorTitle": "Algo salió mal. Tus fotos siguen en tu dispositivo.",
+    "errorReset": "Restablecer ajustes",
+    "errorReload": "Recargar"
   },
   "pt": {
     "appName": "FilmCarousel Molduras EXIF",
@@ -1260,7 +1296,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Divisor IG contínuo: ",
     "helpCarouselBody": "Arraste a imagem para evitar cortes sobre rostos, teste no simulador e baixe cada PNG 1080×1350.",
     "helpPrivacyHead": "Privacidade: ",
-    "helpPrivacyBody": "As fotos nunca saem do aparelho. GPS nunca vai para a moldura e o Canvas remove metadados originais ao exportar."
+    "helpPrivacyBody": "As fotos nunca saem do aparelho. GPS nunca vai para a moldura e o Canvas remove metadados originais ao exportar.",
+    "shareLink": "Compartilhar",
+    "undo": "Desfazer",
+    "toastUndone": "Fotos enviadas restauradas.",
+    "errorTitle": "Algo deu errado. Suas fotos continuam no dispositivo.",
+    "errorReset": "Redefinir ajustes",
+    "errorReload": "Recarregar"
   },
   "fr": {
     "appName": "FilmCarousel Cadres EXIF",
@@ -1357,7 +1399,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Découpe IG : ",
     "helpCarouselBody": "Glissez l’image pour éviter les coupes rouges sur les visages, prévisualisez et téléchargez en 1080×1350 PNG.",
     "helpPrivacyHead": "Confidentialité : ",
-    "helpPrivacyBody": "Vos photos ne quittent jamais l’appareil. Aucune donnée GPS n’est affichée et l’export Canvas retire les métadonnées d’origine."
+    "helpPrivacyBody": "Vos photos ne quittent jamais l’appareil. Aucune donnée GPS n’est affichée et l’export Canvas retire les métadonnées d’origine.",
+    "shareLink": "Partager",
+    "undo": "Annuler",
+    "toastUndone": "Photos importées restaurées.",
+    "errorTitle": "Une erreur est survenue. Vos photos restent sur votre appareil.",
+    "errorReset": "Réinitialiser",
+    "errorReload": "Recharger"
   },
   "de": {
     "appName": "FilmCarousel Filmrahmen",
@@ -1454,7 +1502,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG-Schnitt: ",
     "helpCarouselBody": "Motiv direkt verschieben, Übergang im Handy-Rahmen prüfen und 1080×1350 PNGs speichern.",
     "helpPrivacyHead": "Datenschutz: ",
-    "helpPrivacyBody": "Fotos verlassen das Gerät nie. GPS wird nicht angezeigt; Canvas entfernt Original-Metadaten beim Export."
+    "helpPrivacyBody": "Fotos verlassen das Gerät nie. GPS wird nicht angezeigt; Canvas entfernt Original-Metadaten beim Export.",
+    "shareLink": "Teilen",
+    "undo": "Rückgängig",
+    "toastUndone": "Hochgeladene Fotos wiederhergestellt.",
+    "errorTitle": "Ein Fehler ist aufgetreten. Deine Fotos bleiben auf dem Gerät.",
+    "errorReset": "Einstellungen zurücksetzen",
+    "errorReload": "Neu laden"
   },
   "it": {
     "appName": "FilmCarousel Cornici EXIF",
@@ -1551,7 +1605,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Taglio IG continuo: ",
     "helpCarouselBody": "Trascina per evitare tagli sui volti, controlla lo scorrimento e salva PNG 1080×1350.",
     "helpPrivacyHead": "Privacy: ",
-    "helpPrivacyBody": "Le foto non lasciano mai il dispositivo. Nessun GPS e i metadati originali vengono rimossi al salvataggio."
+    "helpPrivacyBody": "Le foto non lasciano mai il dispositivo. Nessun GPS e i metadati originali vengono rimossi al salvataggio.",
+    "shareLink": "Condividi",
+    "undo": "Annulla",
+    "toastUndone": "Foto caricate ripristinate.",
+    "errorTitle": "Si è verificato un errore. Le tue foto restano sul dispositivo.",
+    "errorReset": "Ripristina impostazioni",
+    "errorReload": "Ricarica"
   },
   "ru": {
     "appName": "FilmCarousel Плёночные рамки",
@@ -1648,7 +1708,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Бесшовная карусель: ",
     "helpCarouselBody": "Сдвигайте кадр мимо красных линий, проверьте стыки и скачивайте слайды 1080×1350 PNG.",
     "helpPrivacyHead": "Приватность: ",
-    "helpPrivacyBody": "Фото не покидают устройство. GPS не выводится, а Canvas очищает исходные метаданные при экспорте."
+    "helpPrivacyBody": "Фото не покидают устройство. GPS не выводится, а Canvas очищает исходные метаданные при экспорте.",
+    "shareLink": "Поделиться",
+    "undo": "Отменить",
+    "toastUndone": "Загруженные фото восстановлены.",
+    "errorTitle": "Произошла ошибка. Ваши фото остаются на устройстве.",
+    "errorReset": "Сбросить настройки",
+    "errorReload": "Перезагрузить"
   },
   "tr": {
     "appName": "FilmCarousel Film Çerçevesi",
@@ -1745,7 +1811,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG Bölücü: ",
     "helpCarouselBody": "Kırmızı çizgileri yüzlerden uzak tutmak için sürükleyin, telefon önizlemesinde kaydırıp 1080×1350 PNG kaydedin.",
     "helpPrivacyHead": "Gizlilik: ",
-    "helpPrivacyBody": "Fotoğraflar cihazınızdan çıkmaz. GPS eklenmez ve dışa aktarımda orijinal meta veriler temizlenir."
+    "helpPrivacyBody": "Fotoğraflar cihazınızdan çıkmaz. GPS eklenmez ve dışa aktarımda orijinal meta veriler temizlenir.",
+    "shareLink": "Paylaş",
+    "undo": "Geri al",
+    "toastUndone": "Yüklenen fotoğraflar geri yüklendi.",
+    "errorTitle": "Bir hata oluştu. Fotoğraflarınız cihazınızda kalır.",
+    "errorReset": "Ayarları sıfırla",
+    "errorReload": "Yeniden yükle"
   },
   "ar": {
     "appName": "FilmCarousel إطارات الأفلام",
@@ -1842,7 +1914,13 @@ const UI_TEXT = {
     "helpCarouselHead": "تقطيع IG المتصل: ",
     "helpCarouselBody": "اسحب اللوحة لتفادي قص الوجوه، عاين السحب واحفظ شرائح 1080×1350 PNG.",
     "helpPrivacyHead": "الخصوصية: ",
-    "helpPrivacyBody": "لا تغادر صورك جهازك أبدًا. لا تُعرض بيانات GPS وتُزال البيانات الأصلية عند التصدير."
+    "helpPrivacyBody": "لا تغادر صورك جهازك أبدًا. لا تُعرض بيانات GPS وتُزال البيانات الأصلية عند التصدير.",
+    "shareLink": "مشاركة",
+    "undo": "تراجع",
+    "toastUndone": "تمت استعادة الصور المرفوعة.",
+    "errorTitle": "حدث خطأ غير متوقع. صورك لا تزال على جهازك.",
+    "errorReset": "إعادة ضبط الإعدادات",
+    "errorReload": "إعادة التحميل"
   },
   "hi": {
     "appName": "FilmCarousel फ़िल्म फ़्रेम",
@@ -1939,7 +2017,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG स्लाइसर: ",
     "helpCarouselBody": "लाल रेखाओं से चेहरे बचाने हेतु ड्रैग करें, प्रीव्यू देखें और 1080×1350 PNG सहेजें।",
     "helpPrivacyHead": "गोपनीयता: ",
-    "helpPrivacyBody": "आपकी फ़ोटो कभी डिवाइस से बाहर नहीं जाती। GPS नहीं दिखाया जाता और एक्सपोर्ट पर मूल मेटाडेटा हट जाता है।"
+    "helpPrivacyBody": "आपकी फ़ोटो कभी डिवाइस से बाहर नहीं जाती। GPS नहीं दिखाया जाता और एक्सपोर्ट पर मूल मेटाडेटा हट जाता है।",
+    "shareLink": "साझा करें",
+    "undo": "पूर्ववत",
+    "toastUndone": "अपलोड की गई फ़ोटो वापस आ गईं।",
+    "errorTitle": "कुछ गड़बड़ हुई। आपकी फ़ोटो डिवाइस पर सुरक्षित हैं।",
+    "errorReset": "सेटिंग्स रीसेट करें",
+    "errorReload": "पुनः लोड करें"
   },
   "bn": {
     "appName": "FilmCarousel ফিল্ম ফ্রেম",
@@ -2036,7 +2120,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG স্লাইসার: ",
     "helpCarouselBody": "লাল রেখা এড়িয়ে টেনে ফ্রেম ঠিক করুন, প্রিভিউ দেখে 1080×1350 PNG নামান।",
     "helpPrivacyHead": "গোপনীয়তা: ",
-    "helpPrivacyBody": "ছবি ডিভাইসের বাইরে যায় না। GPS দেখানো হয় না এবং এক্সপোর্টে মূল মেটাডেটা মুছে যায়।"
+    "helpPrivacyBody": "ছবি ডিভাইসের বাইরে যায় না। GPS দেখানো হয় না এবং এক্সপোর্টে মূল মেটাডেটা মুছে যায়।",
+    "shareLink": "শেয়ার",
+    "undo": "পূর্বাবস্থা",
+    "toastUndone": "আপলোড করা ছবি ফিরিয়ে আনা হয়েছে।",
+    "errorTitle": "একটি ত্রুটি ঘটেছে। আপনার ছবি ডিভাইসেই আছে।",
+    "errorReset": "সেটিংস রিসেট",
+    "errorReload": "রিলোড"
   },
   "id": {
     "appName": "FilmCarousel Bingkai Film",
@@ -2133,7 +2223,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Pemotong IG: ",
     "helpCarouselBody": "Geser gambar agar wajah tidak terpotong garis merah, cek pratinjau lalu unduh 1080×1350 PNG.",
     "helpPrivacyHead": "Privasi: ",
-    "helpPrivacyBody": "Foto tidak pernah keluar dari perangkat. GPS tidak ditampilkan dan ekspor Canvas menghapus metadata asli."
+    "helpPrivacyBody": "Foto tidak pernah keluar dari perangkat. GPS tidak ditampilkan dan ekspor Canvas menghapus metadata asli.",
+    "shareLink": "Bagikan",
+    "undo": "Urungkan",
+    "toastUndone": "Foto unggahan dipulihkan.",
+    "errorTitle": "Terjadi kesalahan. Foto Anda tetap di perangkat.",
+    "errorReset": "Atur ulang",
+    "errorReload": "Muat ulang"
   },
   "vi": {
     "appName": "FilmCarousel Khung phim EXIF",
@@ -2230,7 +2326,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Cắt IG liền mạch: ",
     "helpCarouselBody": "Kéo khung tránh cắt ngang mặt người, xem thử và tải từng ảnh PNG 1080×1350.",
     "helpPrivacyHead": "Quyền riêng tư: ",
-    "helpPrivacyBody": "Ảnh không rời khỏi thiết bị. GPS không được in và Canvas xóa siêu dữ liệu gốc khi xuất."
+    "helpPrivacyBody": "Ảnh không rời khỏi thiết bị. GPS không được in và Canvas xóa siêu dữ liệu gốc khi xuất.",
+    "shareLink": "Chia sẻ",
+    "undo": "Hoàn tác",
+    "toastUndone": "Đã khôi phục ảnh đã tải lên.",
+    "errorTitle": "Đã xảy ra lỗi. Ảnh vẫn ở trên thiết bị của bạn.",
+    "errorReset": "Đặt lại cài đặt",
+    "errorReload": "Tải lại"
   },
   "th": {
     "appName": "FilmCarousel กรอบฟิล์ม EXIF",
@@ -2327,7 +2429,13 @@ const UI_TEXT = {
     "helpCarouselHead": "ตัด IG ไร้รอยต่อ: ",
     "helpCarouselBody": "ลากจัดภาพหลีกเลี่ยงเส้นแดง ดูตัวอย่างแล้วบันทึก PNG 1080×1350",
     "helpPrivacyHead": "ความเป็นส่วนตัว: ",
-    "helpPrivacyBody": "รูปภาพไม่ออกจากอุปกรณ์ของคุณ ไม่พิมพ์พิกัด GPS และล้างเมตาเดต้าเดิมเมื่อส่งออก"
+    "helpPrivacyBody": "รูปภาพไม่ออกจากอุปกรณ์ของคุณ ไม่พิมพ์พิกัด GPS และล้างเมตาเดต้าเดิมเมื่อส่งออก",
+    "shareLink": "แชร์",
+    "undo": "เลิกทำ",
+    "toastUndone": "กู้คืนรูปที่อัปโหลดแล้ว",
+    "errorTitle": "เกิดข้อผิดพลาด รูปภาพยังคงอยู่ในอุปกรณ์ของคุณ",
+    "errorReset": "รีเซ็ตการตั้งค่า",
+    "errorReload": "โหลดใหม่"
   }
 };
 

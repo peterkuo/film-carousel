@@ -6,6 +6,7 @@
   ======================== */
   const STORAGE_LANG = 'film-carousel.language';
   const STORAGE_PREFS = 'film-carousel.prefs';
+  const PREFS_SCHEMA_VERSION = 1;
   const PUBLIC_APP_URL = 'https://peterkuo.github.io/film-carousel/';
   const MAX_UPLOAD_DIM = 2200;
   const MAX_UPLOAD_PIXELS = 4800000;
@@ -82,8 +83,12 @@
     if (!raw) return { ...DEFAULT_PREFS };
     try {
       const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { ...DEFAULT_PREFS };
+      }
+      const version = Number(parsed.schemaVersion) || 0;
       let accent = VALID_ACCENTS.includes(parsed.brandAccent) ? parsed.brandAccent : null;
-      if (!accent) {
+      if (!accent || (version < 1 && parsed.showRedDot === false)) {
         accent = parsed.showRedDot === false ? 'none' : 'leica';
       }
       return {
@@ -107,6 +112,7 @@
 
   function savePrefs() {
     safeStorageSet(STORAGE_PREFS, JSON.stringify({
+      schemaVersion: PREFS_SCHEMA_VERSION,
       frameStyle: state.frameStyle,
       exifRatio: state.exifRatio,
       carouselPages: state.carouselPages,
@@ -157,6 +163,7 @@
 
   const sampleSources = [];
   const customPhotos = [];
+  let lastClearedSnapshot = null;
   let currentImage = null;
   let lastCarouselCleanCanvas = null;
   let sliceDebounceTimer = null;
@@ -318,13 +325,52 @@
   const langSelect = document.getElementById('language');
   const helpDialog = document.getElementById('helpDialog');
   const btnShareOutput = document.getElementById('btnShareOutput');
+  const errorBanner = document.getElementById('errorBanner');
+
+  let fatalShown = false;
+  function showErrorBanner() {
+    if (!errorBanner || fatalShown) return;
+    fatalShown = true;
+    errorBanner.hidden = false;
+  }
+
+  window.addEventListener('error', event => {
+    const msg = event && event.message ? String(event.message) : '';
+    if (!msg || /ResizeObserver loop/i.test(msg)) return;
+    showErrorBanner();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    const reason = event && event.reason;
+    const msg = reason && reason.message ? String(reason.message) : String(reason || '');
+    if (/AbortError/i.test(msg)) return;
+    showErrorBanner();
+  });
 
   let toastTimer = null;
-  function showToast(msg) {
-    toastEl.textContent = msg;
+  function showToast(msg, options) {
+    const opts = options || {};
+    const duration = typeof opts.duration === 'number' ? opts.duration : 1800;
+    toastEl.replaceChildren(document.createTextNode(msg));
+    if (opts.actionLabel && typeof opts.onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-action-btn';
+      btn.textContent = opts.actionLabel;
+      btn.addEventListener('click', () => {
+        clearTimeout(toastTimer);
+        toastEl.classList.remove('show', 'has-action');
+        opts.onAction();
+      });
+      toastEl.appendChild(btn);
+      toastEl.classList.add('has-action');
+    } else {
+      toastEl.classList.remove('has-action');
+    }
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show', 'has-action');
+    }, duration);
   }
 
   /* ========================
@@ -419,6 +465,8 @@
     document.getElementById('exportMeta').textContent = t.exportMeta;
     document.getElementById('igCaptionText').textContent = t.igCaption;
     document.getElementById('btnUpload').setAttribute('aria-label', t.uploadBtn);
+    const shareLinkBtn = document.getElementById('btnShareLink');
+    if (shareLinkBtn) shareLinkBtn.setAttribute('aria-label', shell.shareApp || t.shareLink);
     document.getElementById('statusModeLabel').textContent = state.mode === 'exif'
       ? t.statusExifMode
       : t.statusCarouselMode.replace('{n}', String(state.carouselPages));
@@ -1798,9 +1846,26 @@
     }
   }
 
+  function copyTextFallback(text) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    area.style.pointerEvents = 'none';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
   async function shareAppLink() {
     const t = uiText(state.lang);
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : PUBLIC_APP_URL;
+    const isLiveHttp = /^https?:$/.test(location.protocol) &&
+      !/^(127\.0\.0\.1|localhost)$/.test(location.hostname || '');
+    const url = isLiveHttp ? location.origin + location.pathname : PUBLIC_APP_URL;
     if (navigator.share) {
       try {
         await navigator.share({ title: t.appName, url });
@@ -1810,9 +1875,15 @@
       }
     }
     try {
-      await navigator.clipboard.writeText(url);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(url);
+        showToast(t.toastLinkCopied);
+        return;
+      }
+    } catch { /* fallback below */ }
+    if (copyTextFallback(url)) {
       showToast(t.toastLinkCopied);
-    } catch {
+    } else {
       showToast(t.toastLinkCopyFailed);
     }
   }
@@ -1838,7 +1909,37 @@
   });
 
   document.getElementById('help').addEventListener('click', () => helpDialog.showModal());
+  helpDialog.addEventListener('click', e => {
+    if (e.target === helpDialog) helpDialog.close();
+  });
   document.getElementById('shareAppBtn').addEventListener('click', shareAppLink);
+  const shareLinkBtnEl = document.getElementById('btnShareLink');
+  if (shareLinkBtnEl) shareLinkBtnEl.addEventListener('click', shareAppLink);
+
+  document.getElementById('btnErrorReset').addEventListener('click', () => {
+    safeStorageRemove(STORAGE_PREFS);
+    safeStorageRemove(STORAGE_LANG);
+    history.go(0);
+  });
+  document.getElementById('btnErrorReload').addEventListener('click', () => {
+    history.go(0);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (helpDialog.open) helpDialog.close();
+      dropZone.classList.remove('drag-over');
+      return;
+    }
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = e.target && e.target.tagName ? e.target.tagName : '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
+      if (!helpDialog.open) {
+        e.preventDefault();
+        helpDialog.showModal();
+      }
+    }
+  });
 
   document.getElementById('btnUpload').addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', e => {
@@ -1847,10 +1948,29 @@
   });
 
   document.getElementById('btnClearUploads').addEventListener('click', () => {
+    if (!customPhotos.length) return;
+    lastClearedSnapshot = {
+      photos: [...customPhotos],
+      prevIndex: state.sampleIndex
+    };
     customPhotos.length = 0;
     renderSampleThumbs();
     selectSample(0, false);
-    showToast(uiText(state.lang).toastClearedUploads);
+    const t = uiText(state.lang);
+    showToast(t.toastClearedUploads, {
+      duration: 4500,
+      actionLabel: t.undo,
+      onAction: () => {
+        if (!lastClearedSnapshot) return;
+        customPhotos.length = 0;
+        for (const item of lastClearedSnapshot.photos) customPhotos.push(item);
+        const restoreIdx = lastClearedSnapshot.prevIndex;
+        lastClearedSnapshot = null;
+        renderSampleThumbs();
+        selectSample(restoreIdx, false);
+        showToast(uiText(state.lang).toastUndone);
+      }
+    });
   });
 
   ['dragenter', 'dragover'].forEach(ev => {
@@ -2138,6 +2258,20 @@
   window.filmCarouselCanUpdate = () => customPhotos.length === 0;
   window.filmCarouselParseExif = parseJpegExif;
   window.filmCarouselFormatDate = formatExifDate;
+  window.filmCarouselLoadPrefs = loadPrefs;
+
+  const topbarEl = document.querySelector('.topbar');
+  const syncTopbarHeight = () => {
+    if (topbarEl && topbarEl.getBoundingClientRect && document.documentElement.style && document.documentElement.style.setProperty) {
+      const h = Math.round(topbarEl.getBoundingClientRect().height);
+      if (h > 40) document.documentElement.style.setProperty('--topbar-h', h + 'px');
+    }
+  };
+  syncTopbarHeight();
+  if (typeof ResizeObserver === 'function' && topbarEl) {
+    new ResizeObserver(syncTopbarHeight).observe(topbarEl);
+  }
+  window.addEventListener('resize', syncTopbarHeight);
 
   const versionEl = document.getElementById('version');
   if (versionEl && typeof RELEASE === 'string') versionEl.textContent = RELEASE;

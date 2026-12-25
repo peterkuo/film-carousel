@@ -2,7 +2,7 @@
 
 [Open FilmCarousel](https://peterkuo.github.io/film-carousel/) · [More web apps](https://peterkuo.github.io/webApps/)
 
-**FilmCarousel** is a 100% client-side darkroom studio (`v002 · Beta`) for iPhone, iPad, Android phones and tablets, and desktop browsers. Turn any photo into a gallery-ready **EXIF archival film frame** or slice wide-angle shots into **seamless 2- or 3-slide Instagram 4:5 carousels** (`1080×1350` PNG per slide) — with zero uploads, zero compression, and zero watermarks.
+**FilmCarousel** is a 100% client-side darkroom studio (`v003 · Beta`) for iPhone, iPad, Android phones and tablets, and desktop browsers. Turn any photo into a gallery-ready **EXIF archival film frame** or slice wide-angle shots into **seamless 2- or 3-slide Instagram 4:5 carousels** (`1080×1350` PNG per slide) — with zero uploads, zero compression, and zero watermarks.
 
 ## Key features
 

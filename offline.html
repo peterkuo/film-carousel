@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#121212">
   <meta name="description" content="FilmCarousel — 100% browser-local EXIF archival film frame studio and seamless IG 4:5 carousel slicer. Batch-frame photos, add orange date stamps, grain, vignette, signature accents, and export lossless PNGs in 18 languages.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FilmCarousel">
+  <meta property="og:description" content="100% browser-local EXIF archival film frame studio and seamless IG 4:5 carousel slicer. Zero uploads, zero compression, 18 languages.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FilmCarousel">
@@ -14,20 +17,30 @@
   <style>
 :root {
   --top-gap: 10px;
-  --bg-base: #121212;
-  --bg-surface: #1A1A1D;
+  --topbar-h: 72px;
+  --bg: #121212;
+  --surface: #1A1A1D;
+  --ink: #F4F4F5;
+  --accent: #E63946;
+  --accent-cta: #CF2D3A;
+  --accent-cta-hover: #DC3542;
+  --line: rgba(255, 255, 255, 0.08);
+  --radius: 12px;
+  --tap-min: 44px;
+  --bg-base: var(--bg);
+  --bg-surface: var(--surface);
   --bg-elevated: #232327;
   --bg-hover: #2C2C32;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text-primary: #F4F4F5;
-  --text-secondary: #A1A1AA;
-  --text-muted: #71717A;
-  --accent-red: #E63946;
+  --border-subtle: var(--line);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: var(--ink);
+  --text-secondary: #B4B4BC;
+  --text-muted: #9696A0;
+  --accent-red: var(--accent);
   --accent-red-glow: rgba(230, 57, 70, 0.28);
   --paper-white: #F8F7F4;
   --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-md: var(--radius);
   --radius-lg: 18px;
   --radius-pill: 999px;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
@@ -56,6 +69,19 @@ html, body {
 
 #update[hidden] {
   display: none;
+}
+
+.error-banner[hidden] {
+  display: none !important;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -120,6 +146,7 @@ html, body {
   gap: 5px;
   font-family: var(--font-mono);
   font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   white-space: nowrap;
   user-select: text;
@@ -145,6 +172,7 @@ html, body {
 .mode-btn {
   display: inline-flex;
   align-items: center;
+  min-height: var(--tap-min);
   gap: 7px;
   padding: 7px 14px;
   border: none;
@@ -159,6 +187,7 @@ html, body {
   white-space: nowrap;
 }
 .mode-btn:hover { color: var(--text-primary); }
+.mode-btn:active { transform: scale(0.985); }
 .mode-btn.active {
   background: var(--text-primary);
   color: #111113;
@@ -178,8 +207,9 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 11px;
+  min-height: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0 12px;
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -195,11 +225,12 @@ html, body {
   background: var(--bg-elevated);
   border-color: var(--border-strong);
 }
+.top-pill:active { transform: scale(0.97); }
 
 .upload-btn {
   border-color: rgba(230, 57, 70, 0.45);
   background: rgba(230, 57, 70, 0.14);
-  color: #FF9BA2;
+  color: #FFA5AC;
 }
 .upload-btn:hover {
   background: rgba(230, 57, 70, 0.25);
@@ -220,9 +251,9 @@ html, body {
 }
 
 .help-pill {
-  width: 34px;
+  width: var(--tap-min);
   padding: 0;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -230,7 +261,7 @@ html, body {
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - var(--topbar-h));
 }
 
 /* Left Darkroom Stage */
@@ -288,6 +319,7 @@ html, body {
 
 .res-badge {
   color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .exif-source-badge {
@@ -301,6 +333,38 @@ html, body {
   letter-spacing: 0.04em;
 }
 
+.stage-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stage-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+.stage-share-btn:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+.stage-share-btn:active { transform: scale(0.97); }
+
 .subview-tabs {
   display: inline-flex;
   padding: 3px;
@@ -311,7 +375,8 @@ html, body {
 }
 
 .subview-btn {
-  padding: 5px 13px;
+  min-height: 38px;
+  padding: 6px 13px;
   border: none;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -323,8 +388,9 @@ html, body {
   transition: all var(--transition-fast);
   white-space: nowrap;
 }
+.subview-btn:active { transform: scale(0.98); }
 .subview-btn.active {
-  background: var(--accent-red);
+  background: var(--accent-cta);
   color: #FFFFFF;
   box-shadow: 0 2px 10px var(--accent-red-glow);
 }
@@ -346,9 +412,11 @@ html, body {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 10px;
+  padding: 12px;
   border-radius: var(--radius-lg);
-  transition: outline-color var(--transition-fast), background-color var(--transition-fast);
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: outline-color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .drop-overlay {
@@ -455,6 +523,9 @@ html, body {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
 }
+.slice-card:active {
+  transform: translateY(0) scale(0.99);
+}
 .slice-card img {
   width: 100%;
   aspect-ratio: 4 / 5;
@@ -467,6 +538,7 @@ html, body {
   justify-content: space-between;
   padding: 8px 10px;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--text-secondary);
 }
@@ -580,6 +652,7 @@ html, body {
   background: rgba(0, 0, 0, 0.68);
   backdrop-filter: blur(8px);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: #FFFFFF;
   pointer-events: none;
@@ -589,13 +662,13 @@ html, body {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: 50%;
   border: none;
   background: rgba(0, 0, 0, 0.58);
   color: #FFFFFF;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   display: flex;
   align-items: center;
@@ -605,28 +678,32 @@ html, body {
   z-index: 5;
 }
 .ig-nav-arrow:hover { background: rgba(0, 0, 0, 0.88); }
-.ig-nav-arrow.prev { left: 10px; }
-.ig-nav-arrow.next { right: 10px; }
+.ig-nav-arrow.prev { left: 8px; }
+.ig-nav-arrow.next { right: 8px; }
 
 .ig-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px 6px;
+  padding: 4px 10px 4px;
 }
 .ig-action-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
 }
 .ig-heart-btn {
   background: none;
   border: none;
   color: #FFFFFF;
   cursor: pointer;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   padding: 0;
+  margin-inline-start: -8px;
   display: flex;
   align-items: center;
+  justify-content: center;
   transition: transform 150ms ease;
 }
 .ig-heart-btn:active { transform: scale(1.22); }
@@ -673,9 +750,9 @@ html, body {
   border-inline-start: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 64px);
+  height: calc(100vh - var(--topbar-h));
   position: sticky;
-  top: 64px;
+  top: var(--topbar-h);
   min-width: 0;
 }
 
@@ -719,21 +796,28 @@ html, body {
   color: var(--text-muted);
 }
 .live-tag {
-  color: var(--accent-red);
+  color: #FF8A93;
 }
 
 .mini-reset-btn {
-  padding: 2px 8px;
+  position: relative;
+  min-height: 30px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   text-transform: none;
   letter-spacing: 0;
+}
+.mini-reset-btn::after {
+  content: "";
+  position: absolute;
+  inset: -7px -6px;
 }
 .mini-reset-btn:hover {
   color: var(--text-primary);
@@ -850,7 +934,7 @@ html, body {
 }
 .pill-opt {
   flex: 1;
-  min-height: 36px;
+  min-height: var(--tap-min);
   padding: 6px 8px;
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
@@ -864,6 +948,7 @@ html, body {
   text-align: center;
 }
 .pill-opt:hover { color: var(--text-primary); border-color: var(--border-strong); }
+.pill-opt:active { transform: scale(0.98); }
 .pill-opt.active {
   background: var(--text-primary);
   color: #111113;
@@ -877,7 +962,7 @@ html, body {
   gap: 6px;
 }
 .accent-opt {
-  min-height: 36px;
+  min-height: var(--tap-min);
   padding: 6px 4px;
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
@@ -896,6 +981,7 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.accent-opt:active { transform: scale(0.98); }
 .accent-opt:hover {
   color: var(--text-primary);
   border-color: var(--border-strong);
@@ -947,6 +1033,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: var(--tap-min);
   gap: 8px;
   padding: 10px 12px;
   font-size: 11px;
@@ -972,6 +1059,7 @@ html, body {
 }
 .details-meta {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   font-weight: 600;
   color: var(--text-secondary);
@@ -1021,8 +1109,10 @@ html, body {
   outline: none;
   transition: border-color var(--transition-fast);
 }
-.exif-field input:focus {
+.exif-field input:focus-visible {
   border-color: var(--accent-red);
+  outline: 2px solid var(--accent-red);
+  outline-offset: 1px;
 }
 
 /* Toggles */
@@ -1032,9 +1122,11 @@ html, body {
   gap: 7px;
 }
 .toggle-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: var(--tap-min);
   gap: 10px;
   padding: 9px 11px;
   border-radius: var(--radius-sm);
@@ -1096,6 +1188,7 @@ html, body {
 }
 .slider-val {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 input[type="range"] {
@@ -1146,7 +1239,7 @@ input[type="range"]::-moz-range-thumb {
   padding: 12px 16px;
   border: none;
   border-radius: var(--radius-md);
-  background: var(--accent-red);
+  background: var(--accent-cta);
   color: #FFFFFF;
   font-family: inherit;
   font-size: 14px;
@@ -1161,10 +1254,10 @@ input[type="range"]::-moz-range-thumb {
   transition: all var(--transition-fast);
 }
 .cta-primary:hover {
-  background: #F04552;
+  background: var(--accent-cta-hover);
   transform: translateY(-1px);
 }
-.cta-primary:active { transform: translateY(0); }
+.cta-primary:active { transform: translateY(0) scale(0.99); }
 .cta-primary:disabled {
   opacity: 0.65;
   cursor: wait;
@@ -1193,6 +1286,7 @@ input[type="range"]::-moz-range-thumb {
 
 .cta-share {
   width: 48px;
+  min-width: 48px;
   min-height: 48px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
@@ -1250,13 +1344,13 @@ dialog::backdrop {
   font-weight: 700;
 }
 #close {
-  width: 34px;
-  height: 34px;
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: 50%;
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--text-primary);
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
 }
@@ -1273,7 +1367,8 @@ dialog::backdrop {
 
 .dialog-share-btn {
   align-self: flex-start;
-  padding: 8px 14px;
+  min-height: var(--tap-min);
+  padding: 8px 16px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(230, 57, 70, 0.45);
   background: rgba(230, 57, 70, 0.14);
@@ -1302,6 +1397,7 @@ dialog::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
+  min-height: var(--tap-min);
   gap: 10px;
   padding: 10px 14px;
   border-radius: var(--radius-sm);
@@ -1414,12 +1510,62 @@ dialog::backdrop {
   overflow-x: auto;
 }
 
+/* Fatal Error Escape Banner (hidden during normal use) */
+.error-banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + var(--top-gap) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 24px));
+  z-index: 200;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: #231416;
+  border: 1px solid rgba(230, 57, 70, 0.55);
+  color: var(--text-primary);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.error-banner-text {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #FFE4E6;
+}
+.error-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.error-btn {
+  min-height: var(--tap-min);
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.error-btn.primary {
+  background: var(--accent-cta);
+  border-color: var(--accent-cta);
+  color: #FFFFFF;
+}
+
 /* Toast */
 .toast {
   position: fixed;
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%) translateY(20px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   padding: 10px 18px;
   border-radius: var(--radius-pill);
   background: rgba(24, 24, 28, 0.96);
@@ -1430,7 +1576,7 @@ dialog::backdrop {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
   opacity: 0;
   pointer-events: none;
-  transition: all 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 220ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   z-index: 120;
   max-width: calc(100vw - 32px);
   text-align: center;
@@ -1438,6 +1584,27 @@ dialog::backdrop {
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+.toast.show.has-action {
+  pointer-events: auto;
+  padding-inline-end: 10px;
+}
+.toast-action-btn {
+  min-height: 30px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 165, 172, 0.55);
+  background: rgba(230, 57, 70, 0.22);
+  color: #FFE4E6;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.toast-action-btn:hover {
+  background: var(--accent-cta);
+  color: #FFFFFF;
 }
 
 .hidden { display: none !important; }
@@ -1450,32 +1617,39 @@ dialog::backdrop {
     gap: 8px;
   }
   .topbar-brand {
-    max-width: calc(100% - 196px);
+    max-width: calc(100% - 224px);
+    overflow: hidden;
+  }
+  .meta-line {
+    font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .topbar-actions {
-    gap: 5px;
+    gap: 6px;
   }
   .top-pill {
-    height: 32px;
-    padding: 0 9px;
+    min-height: var(--tap-min);
+    height: var(--tap-min);
+    padding: 0 10px;
     font-size: 12px;
   }
   .upload-label {
     display: none;
   }
   .upload-btn {
-    width: 32px;
+    width: var(--tap-min);
     padding: 0;
   }
   .lang-select {
     min-width: 7.4rem;
-    max-width: 8.6rem;
+    max-width: 8.2rem;
     padding-inline: 6px 4px;
     font-size: 11.5px;
     white-space: nowrap;
   }
   .help-pill {
-    width: 32px;
+    width: var(--tap-min);
   }
   .mode-switcher {
     order: 3;
@@ -1495,6 +1669,9 @@ dialog::backdrop {
   }
   .stage-area {
     padding: 14px 12px 18px;
+  }
+  .stage-toolbar {
+    align-items: center;
   }
   #mainCanvas {
     max-height: 46vh;
@@ -1528,17 +1705,32 @@ dialog::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .toast {
-    bottom: 98px;
+    bottom: calc(102px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (max-width: 360px) {
+  .brand-name {
+    font-size: 13.5px;
+  }
   .meta-line {
-    font-size: 9.5px;
+    font-size: 9px;
+  }
+  .topbar-brand {
+    max-width: calc(100% - 210px);
   }
   .lang-select {
-    min-width: 6.8rem;
-    max-width: 7.4rem;
+    min-width: 6.5rem;
+    max-width: 7.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
@@ -1553,7 +1745,7 @@ dialog::backdrop {
         <strong class="brand-name" id="brandName">FilmCarousel</strong>
       </div>
       <div class="meta-line" dir="ltr">
-        <small id="version">v002</small>
+        <small id="version">v003</small>
         <span class="beta-tag">· Beta</span>
         <span class="byline">by TaiOne</span>
       </div>
@@ -1589,9 +1781,15 @@ dialog::backdrop {
           <span id="exifSourceBadge" class="exif-source-badge hidden" dir="ltr">EXIF READ</span>
         </div>
 
-        <div class="subview-tabs hidden" id="carouselViewTabs" role="tablist" aria-label="Carousel preview view">
-          <button type="button" class="subview-btn active" id="tabCropEditor" role="tab" aria-selected="true" data-ui="tabCrop">Crop Canvas</button>
-          <button type="button" class="subview-btn" id="tabIgPreview" role="tab" aria-selected="false" data-ui="tabIg">IG Swipe Preview</button>
+        <div class="stage-toolbar-actions">
+          <div class="subview-tabs hidden" id="carouselViewTabs" role="tablist" aria-label="Carousel preview view">
+            <button type="button" class="subview-btn active" id="tabCropEditor" role="tab" aria-selected="true" data-ui="tabCrop">Crop Canvas</button>
+            <button type="button" class="subview-btn" id="tabIgPreview" role="tab" aria-selected="false" data-ui="tabIg">IG Swipe Preview</button>
+          </div>
+          <button type="button" class="stage-share-btn" id="btnShareLink" aria-label="Share app link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            <span data-ui="shareLink">Share</span>
+          </button>
         </div>
       </div>
 
@@ -1918,9 +2116,16 @@ SOFTWARE.</pre></details>
     </div>
   </dialog>
 
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <p class="error-banner-text" id="errorBannerText" data-ui="errorTitle">Something went wrong. Your photos stay on your device.</p>
+    <div class="error-banner-actions">
+      <button type="button" class="error-btn" id="btnErrorReset" data-ui="errorReset">Reset settings</button>
+      <button type="button" class="error-btn primary" id="btnErrorReload" data-ui="errorReload">Reload</button>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -2603,7 +2808,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG Seamless Slicer: ",
     "helpCarouselBody": "Drag directly on the canvas to avoid slicing faces along the red dashed cut lines, preview the swipe in the phone frame, then export individual 1080×1350 PNGs or all slides in sequence.",
     "helpPrivacyHead": "Privacy & local processing: ",
-    "helpPrivacyBody": "Your photos never leave your device. GPS data is never placed on frames, and Canvas re-encoding strips original metadata on export. Only UI preferences stay in local storage."
+    "helpPrivacyBody": "Your photos never leave your device. GPS data is never placed on frames, and Canvas re-encoding strips original metadata on export. Only UI preferences stay in local storage.",
+    "shareLink": "Share",
+    "undo": "Undo",
+    "toastUndone": "Restored uploaded photos.",
+    "errorTitle": "Something went wrong. Your photos stay on your device.",
+    "errorReset": "Reset settings",
+    "errorReload": "Reload"
   },
   "zh-TW": {
     "appName": "FilmCarousel 膠片相框",
@@ -2700,7 +2911,13 @@ const UI_TEXT = {
     "helpCarouselHead": "無縫輪播切片：",
     "helpCarouselBody": "可直接左右拖曳畫布避開人物壓線，並切換「模擬 IG 滑動預覽」驗收手感。點下方單張卡片即可個別下載 1080×1350 PNG。",
     "helpPrivacyHead": "隱私與本地運算：",
-    "helpPrivacyBody": "照片全程不離開你的裝置，絕不上傳伺服器；預設不把 GPS 座標印上相框，且透過 Canvas 重繪會自動剝離原始中繼資料。瀏覽器僅記憶語言與版面偏好。"
+    "helpPrivacyBody": "照片全程不離開你的裝置，絕不上傳伺服器；預設不把 GPS 座標印上相框，且透過 Canvas 重繪會自動剝離原始中繼資料。瀏覽器僅記憶語言與版面偏好。",
+    "shareLink": "分享",
+    "undo": "復原",
+    "toastUndone": "已復原上傳的照片。",
+    "errorTitle": "發生未預期錯誤，照片仍安全留在裝置本機。",
+    "errorReset": "重設設定",
+    "errorReload": "重新載入"
   },
   "zh-CN": {
     "appName": "FilmCarousel 胶片相框",
@@ -2797,7 +3014,13 @@ const UI_TEXT = {
     "helpCarouselHead": "无缝轮播切片：",
     "helpCarouselBody": "可直接左右拖拽画布避开人物压线，并切换“模拟 IG 滑动预览”确认效果。点击下方单张卡片即可单独下载 1080×1350 PNG。",
     "helpPrivacyHead": "隐私与本地运算：",
-    "helpPrivacyBody": "照片全程不离开你的设备，绝不上传服务器；默认不将 GPS 坐标印上相框，且通过 Canvas 重绘自动剥离原始元数据。浏览器仅记住语言与界面偏好。"
+    "helpPrivacyBody": "照片全程不离开你的设备，绝不上传服务器；默认不将 GPS 坐标印上相框，且通过 Canvas 重绘自动剥离原始元数据。浏览器仅记住语言与界面偏好。",
+    "shareLink": "分享",
+    "undo": "撤销",
+    "toastUndone": "已恢复上传的照片。",
+    "errorTitle": "发生未预期错误，照片仍安全留在本机。",
+    "errorReset": "重置设置",
+    "errorReload": "重新加载"
   },
   "ja": {
     "appName": "FilmCarousel フィルム枠",
@@ -2894,7 +3117,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG シームレス分割：",
     "helpCarouselBody": "赤い破線を避けてドラッグで構図を決め、スマホ枠でスワイプ確認してから 1080×1350 PNG を保存できます。",
     "helpPrivacyHead": "プライバシー：",
-    "helpPrivacyBody": "写真は端末から送信されません。GPS 座標は枠に印字されず、Canvas 再描画で元メタデータも除去されます。"
+    "helpPrivacyBody": "写真は端末から送信されません。GPS 座標は枠に印字されず、Canvas 再描画で元メタデータも除去されます。",
+    "shareLink": "共有",
+    "undo": "元に戻す",
+    "toastUndone": "追加した写真を復元しました。",
+    "errorTitle": "予期しないエラーが発生しました。写真は端末に残っています。",
+    "errorReset": "設定をリセット",
+    "errorReload": "再読み込み"
   },
   "ko": {
     "appName": "FilmCarousel 필름 프레임",
@@ -2991,7 +3220,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG 연속 분할: ",
     "helpCarouselBody": "빨간 점선을 피해 드래그로 구도를 잡고 스마트폰 프레임에서 스와이프를 확인한 뒤 1080×1350 PNG를 저장하세요.",
     "helpPrivacyHead": "개인정보 보호: ",
-    "helpPrivacyBody": "사진은 기기 밖으로 전송되지 않으며 GPS 정보는 프레임에 표시되지 않습니다. Canvas 재인코딩으로 원본 메타데이터도 제거됩니다."
+    "helpPrivacyBody": "사진은 기기 밖으로 전송되지 않으며 GPS 정보는 프레임에 표시되지 않습니다. Canvas 재인코딩으로 원본 메타데이터도 제거됩니다.",
+    "shareLink": "공유",
+    "undo": "실행 취소",
+    "toastUndone": "업로드한 사진을 복구했습니다.",
+    "errorTitle": "예기치 않은 오류가 발생했습니다. 사진은 기기에 안전하게 남아 있습니다.",
+    "errorReset": "설정 초기화",
+    "errorReload": "새로고침"
   },
   "es": {
     "appName": "FilmCarousel Marcos EXIF",
@@ -3088,7 +3323,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Divisor continuo IG: ",
     "helpCarouselBody": "Arrastra el lienzo para evitar cortar rostros en las líneas rojas, prueba el deslizamiento y guarda PNG de 1080×1350.",
     "helpPrivacyHead": "Privacidad: ",
-    "helpPrivacyBody": "Tus fotos nunca salen del dispositivo. No se imprime GPS y Canvas elimina los metadatos originales al exportar."
+    "helpPrivacyBody": "Tus fotos nunca salen del dispositivo. No se imprime GPS y Canvas elimina los metadatos originales al exportar.",
+    "shareLink": "Compartir",
+    "undo": "Deshacer",
+    "toastUndone": "Fotos subidas restauradas.",
+    "errorTitle": "Algo salió mal. Tus fotos siguen en tu dispositivo.",
+    "errorReset": "Restablecer ajustes",
+    "errorReload": "Recargar"
   },
   "pt": {
     "appName": "FilmCarousel Molduras EXIF",
@@ -3185,7 +3426,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Divisor IG contínuo: ",
     "helpCarouselBody": "Arraste a imagem para evitar cortes sobre rostos, teste no simulador e baixe cada PNG 1080×1350.",
     "helpPrivacyHead": "Privacidade: ",
-    "helpPrivacyBody": "As fotos nunca saem do aparelho. GPS nunca vai para a moldura e o Canvas remove metadados originais ao exportar."
+    "helpPrivacyBody": "As fotos nunca saem do aparelho. GPS nunca vai para a moldura e o Canvas remove metadados originais ao exportar.",
+    "shareLink": "Compartilhar",
+    "undo": "Desfazer",
+    "toastUndone": "Fotos enviadas restauradas.",
+    "errorTitle": "Algo deu errado. Suas fotos continuam no dispositivo.",
+    "errorReset": "Redefinir ajustes",
+    "errorReload": "Recarregar"
   },
   "fr": {
     "appName": "FilmCarousel Cadres EXIF",
@@ -3282,7 +3529,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Découpe IG : ",
     "helpCarouselBody": "Glissez l’image pour éviter les coupes rouges sur les visages, prévisualisez et téléchargez en 1080×1350 PNG.",
     "helpPrivacyHead": "Confidentialité : ",
-    "helpPrivacyBody": "Vos photos ne quittent jamais l’appareil. Aucune donnée GPS n’est affichée et l’export Canvas retire les métadonnées d’origine."
+    "helpPrivacyBody": "Vos photos ne quittent jamais l’appareil. Aucune donnée GPS n’est affichée et l’export Canvas retire les métadonnées d’origine.",
+    "shareLink": "Partager",
+    "undo": "Annuler",
+    "toastUndone": "Photos importées restaurées.",
+    "errorTitle": "Une erreur est survenue. Vos photos restent sur votre appareil.",
+    "errorReset": "Réinitialiser",
+    "errorReload": "Recharger"
   },
   "de": {
     "appName": "FilmCarousel Filmrahmen",
@@ -3379,7 +3632,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG-Schnitt: ",
     "helpCarouselBody": "Motiv direkt verschieben, Übergang im Handy-Rahmen prüfen und 1080×1350 PNGs speichern.",
     "helpPrivacyHead": "Datenschutz: ",
-    "helpPrivacyBody": "Fotos verlassen das Gerät nie. GPS wird nicht angezeigt; Canvas entfernt Original-Metadaten beim Export."
+    "helpPrivacyBody": "Fotos verlassen das Gerät nie. GPS wird nicht angezeigt; Canvas entfernt Original-Metadaten beim Export.",
+    "shareLink": "Teilen",
+    "undo": "Rückgängig",
+    "toastUndone": "Hochgeladene Fotos wiederhergestellt.",
+    "errorTitle": "Ein Fehler ist aufgetreten. Deine Fotos bleiben auf dem Gerät.",
+    "errorReset": "Einstellungen zurücksetzen",
+    "errorReload": "Neu laden"
   },
   "it": {
     "appName": "FilmCarousel Cornici EXIF",
@@ -3476,7 +3735,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Taglio IG continuo: ",
     "helpCarouselBody": "Trascina per evitare tagli sui volti, controlla lo scorrimento e salva PNG 1080×1350.",
     "helpPrivacyHead": "Privacy: ",
-    "helpPrivacyBody": "Le foto non lasciano mai il dispositivo. Nessun GPS e i metadati originali vengono rimossi al salvataggio."
+    "helpPrivacyBody": "Le foto non lasciano mai il dispositivo. Nessun GPS e i metadati originali vengono rimossi al salvataggio.",
+    "shareLink": "Condividi",
+    "undo": "Annulla",
+    "toastUndone": "Foto caricate ripristinate.",
+    "errorTitle": "Si è verificato un errore. Le tue foto restano sul dispositivo.",
+    "errorReset": "Ripristina impostazioni",
+    "errorReload": "Ricarica"
   },
   "ru": {
     "appName": "FilmCarousel Плёночные рамки",
@@ -3573,7 +3838,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Бесшовная карусель: ",
     "helpCarouselBody": "Сдвигайте кадр мимо красных линий, проверьте стыки и скачивайте слайды 1080×1350 PNG.",
     "helpPrivacyHead": "Приватность: ",
-    "helpPrivacyBody": "Фото не покидают устройство. GPS не выводится, а Canvas очищает исходные метаданные при экспорте."
+    "helpPrivacyBody": "Фото не покидают устройство. GPS не выводится, а Canvas очищает исходные метаданные при экспорте.",
+    "shareLink": "Поделиться",
+    "undo": "Отменить",
+    "toastUndone": "Загруженные фото восстановлены.",
+    "errorTitle": "Произошла ошибка. Ваши фото остаются на устройстве.",
+    "errorReset": "Сбросить настройки",
+    "errorReload": "Перезагрузить"
   },
   "tr": {
     "appName": "FilmCarousel Film Çerçevesi",
@@ -3670,7 +3941,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG Bölücü: ",
     "helpCarouselBody": "Kırmızı çizgileri yüzlerden uzak tutmak için sürükleyin, telefon önizlemesinde kaydırıp 1080×1350 PNG kaydedin.",
     "helpPrivacyHead": "Gizlilik: ",
-    "helpPrivacyBody": "Fotoğraflar cihazınızdan çıkmaz. GPS eklenmez ve dışa aktarımda orijinal meta veriler temizlenir."
+    "helpPrivacyBody": "Fotoğraflar cihazınızdan çıkmaz. GPS eklenmez ve dışa aktarımda orijinal meta veriler temizlenir.",
+    "shareLink": "Paylaş",
+    "undo": "Geri al",
+    "toastUndone": "Yüklenen fotoğraflar geri yüklendi.",
+    "errorTitle": "Bir hata oluştu. Fotoğraflarınız cihazınızda kalır.",
+    "errorReset": "Ayarları sıfırla",
+    "errorReload": "Yeniden yükle"
   },
   "ar": {
     "appName": "FilmCarousel إطارات الأفلام",
@@ -3767,7 +4044,13 @@ const UI_TEXT = {
     "helpCarouselHead": "تقطيع IG المتصل: ",
     "helpCarouselBody": "اسحب اللوحة لتفادي قص الوجوه، عاين السحب واحفظ شرائح 1080×1350 PNG.",
     "helpPrivacyHead": "الخصوصية: ",
-    "helpPrivacyBody": "لا تغادر صورك جهازك أبدًا. لا تُعرض بيانات GPS وتُزال البيانات الأصلية عند التصدير."
+    "helpPrivacyBody": "لا تغادر صورك جهازك أبدًا. لا تُعرض بيانات GPS وتُزال البيانات الأصلية عند التصدير.",
+    "shareLink": "مشاركة",
+    "undo": "تراجع",
+    "toastUndone": "تمت استعادة الصور المرفوعة.",
+    "errorTitle": "حدث خطأ غير متوقع. صورك لا تزال على جهازك.",
+    "errorReset": "إعادة ضبط الإعدادات",
+    "errorReload": "إعادة التحميل"
   },
   "hi": {
     "appName": "FilmCarousel फ़िल्म फ़्रेम",
@@ -3864,7 +4147,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG स्लाइसर: ",
     "helpCarouselBody": "लाल रेखाओं से चेहरे बचाने हेतु ड्रैग करें, प्रीव्यू देखें और 1080×1350 PNG सहेजें।",
     "helpPrivacyHead": "गोपनीयता: ",
-    "helpPrivacyBody": "आपकी फ़ोटो कभी डिवाइस से बाहर नहीं जाती। GPS नहीं दिखाया जाता और एक्सपोर्ट पर मूल मेटाडेटा हट जाता है।"
+    "helpPrivacyBody": "आपकी फ़ोटो कभी डिवाइस से बाहर नहीं जाती। GPS नहीं दिखाया जाता और एक्सपोर्ट पर मूल मेटाडेटा हट जाता है।",
+    "shareLink": "साझा करें",
+    "undo": "पूर्ववत",
+    "toastUndone": "अपलोड की गई फ़ोटो वापस आ गईं।",
+    "errorTitle": "कुछ गड़बड़ हुई। आपकी फ़ोटो डिवाइस पर सुरक्षित हैं।",
+    "errorReset": "सेटिंग्स रीसेट करें",
+    "errorReload": "पुनः लोड करें"
   },
   "bn": {
     "appName": "FilmCarousel ফিল্ম ফ্রেম",
@@ -3961,7 +4250,13 @@ const UI_TEXT = {
     "helpCarouselHead": "IG স্লাইসার: ",
     "helpCarouselBody": "লাল রেখা এড়িয়ে টেনে ফ্রেম ঠিক করুন, প্রিভিউ দেখে 1080×1350 PNG নামান।",
     "helpPrivacyHead": "গোপনীয়তা: ",
-    "helpPrivacyBody": "ছবি ডিভাইসের বাইরে যায় না। GPS দেখানো হয় না এবং এক্সপোর্টে মূল মেটাডেটা মুছে যায়।"
+    "helpPrivacyBody": "ছবি ডিভাইসের বাইরে যায় না। GPS দেখানো হয় না এবং এক্সপোর্টে মূল মেটাডেটা মুছে যায়।",
+    "shareLink": "শেয়ার",
+    "undo": "পূর্বাবস্থা",
+    "toastUndone": "আপলোড করা ছবি ফিরিয়ে আনা হয়েছে।",
+    "errorTitle": "একটি ত্রুটি ঘটেছে। আপনার ছবি ডিভাইসেই আছে।",
+    "errorReset": "সেটিংস রিসেট",
+    "errorReload": "রিলোড"
   },
   "id": {
     "appName": "FilmCarousel Bingkai Film",
@@ -4058,7 +4353,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Pemotong IG: ",
     "helpCarouselBody": "Geser gambar agar wajah tidak terpotong garis merah, cek pratinjau lalu unduh 1080×1350 PNG.",
     "helpPrivacyHead": "Privasi: ",
-    "helpPrivacyBody": "Foto tidak pernah keluar dari perangkat. GPS tidak ditampilkan dan ekspor Canvas menghapus metadata asli."
+    "helpPrivacyBody": "Foto tidak pernah keluar dari perangkat. GPS tidak ditampilkan dan ekspor Canvas menghapus metadata asli.",
+    "shareLink": "Bagikan",
+    "undo": "Urungkan",
+    "toastUndone": "Foto unggahan dipulihkan.",
+    "errorTitle": "Terjadi kesalahan. Foto Anda tetap di perangkat.",
+    "errorReset": "Atur ulang",
+    "errorReload": "Muat ulang"
   },
   "vi": {
     "appName": "FilmCarousel Khung phim EXIF",
@@ -4155,7 +4456,13 @@ const UI_TEXT = {
     "helpCarouselHead": "Cắt IG liền mạch: ",
     "helpCarouselBody": "Kéo khung tránh cắt ngang mặt người, xem thử và tải từng ảnh PNG 1080×1350.",
     "helpPrivacyHead": "Quyền riêng tư: ",
-    "helpPrivacyBody": "Ảnh không rời khỏi thiết bị. GPS không được in và Canvas xóa siêu dữ liệu gốc khi xuất."
+    "helpPrivacyBody": "Ảnh không rời khỏi thiết bị. GPS không được in và Canvas xóa siêu dữ liệu gốc khi xuất.",
+    "shareLink": "Chia sẻ",
+    "undo": "Hoàn tác",
+    "toastUndone": "Đã khôi phục ảnh đã tải lên.",
+    "errorTitle": "Đã xảy ra lỗi. Ảnh vẫn ở trên thiết bị của bạn.",
+    "errorReset": "Đặt lại cài đặt",
+    "errorReload": "Tải lại"
   },
   "th": {
     "appName": "FilmCarousel กรอบฟิล์ม EXIF",
@@ -4252,7 +4559,13 @@ const UI_TEXT = {
     "helpCarouselHead": "ตัด IG ไร้รอยต่อ: ",
     "helpCarouselBody": "ลากจัดภาพหลีกเลี่ยงเส้นแดง ดูตัวอย่างแล้วบันทึก PNG 1080×1350",
     "helpPrivacyHead": "ความเป็นส่วนตัว: ",
-    "helpPrivacyBody": "รูปภาพไม่ออกจากอุปกรณ์ของคุณ ไม่พิมพ์พิกัด GPS และล้างเมตาเดต้าเดิมเมื่อส่งออก"
+    "helpPrivacyBody": "รูปภาพไม่ออกจากอุปกรณ์ของคุณ ไม่พิมพ์พิกัด GPS และล้างเมตาเดต้าเดิมเมื่อส่งออก",
+    "shareLink": "แชร์",
+    "undo": "เลิกทำ",
+    "toastUndone": "กู้คืนรูปที่อัปโหลดแล้ว",
+    "errorTitle": "เกิดข้อผิดพลาด รูปภาพยังคงอยู่ในอุปกรณ์ของคุณ",
+    "errorReset": "รีเซ็ตการตั้งค่า",
+    "errorReload": "โหลดใหม่"
   }
 };
 
@@ -4287,6 +4600,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   ======================== */
   const STORAGE_LANG = 'film-carousel.language';
   const STORAGE_PREFS = 'film-carousel.prefs';
+  const PREFS_SCHEMA_VERSION = 1;
   const PUBLIC_APP_URL = 'https://peterkuo.github.io/film-carousel/';
   const MAX_UPLOAD_DIM = 2200;
   const MAX_UPLOAD_PIXELS = 4800000;
@@ -4363,8 +4677,12 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     if (!raw) return { ...DEFAULT_PREFS };
     try {
       const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { ...DEFAULT_PREFS };
+      }
+      const version = Number(parsed.schemaVersion) || 0;
       let accent = VALID_ACCENTS.includes(parsed.brandAccent) ? parsed.brandAccent : null;
-      if (!accent) {
+      if (!accent || (version < 1 && parsed.showRedDot === false)) {
         accent = parsed.showRedDot === false ? 'none' : 'leica';
       }
       return {
@@ -4388,6 +4706,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
 
   function savePrefs() {
     safeStorageSet(STORAGE_PREFS, JSON.stringify({
+      schemaVersion: PREFS_SCHEMA_VERSION,
       frameStyle: state.frameStyle,
       exifRatio: state.exifRatio,
       carouselPages: state.carouselPages,
@@ -4438,6 +4757,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
 
   const sampleSources = [];
   const customPhotos = [];
+  let lastClearedSnapshot = null;
   let currentImage = null;
   let lastCarouselCleanCanvas = null;
   let sliceDebounceTimer = null;
@@ -4599,13 +4919,52 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   const langSelect = document.getElementById('language');
   const helpDialog = document.getElementById('helpDialog');
   const btnShareOutput = document.getElementById('btnShareOutput');
+  const errorBanner = document.getElementById('errorBanner');
+
+  let fatalShown = false;
+  function showErrorBanner() {
+    if (!errorBanner || fatalShown) return;
+    fatalShown = true;
+    errorBanner.hidden = false;
+  }
+
+  window.addEventListener('error', event => {
+    const msg = event && event.message ? String(event.message) : '';
+    if (!msg || /ResizeObserver loop/i.test(msg)) return;
+    showErrorBanner();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    const reason = event && event.reason;
+    const msg = reason && reason.message ? String(reason.message) : String(reason || '');
+    if (/AbortError/i.test(msg)) return;
+    showErrorBanner();
+  });
 
   let toastTimer = null;
-  function showToast(msg) {
-    toastEl.textContent = msg;
+  function showToast(msg, options) {
+    const opts = options || {};
+    const duration = typeof opts.duration === 'number' ? opts.duration : 1800;
+    toastEl.replaceChildren(document.createTextNode(msg));
+    if (opts.actionLabel && typeof opts.onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-action-btn';
+      btn.textContent = opts.actionLabel;
+      btn.addEventListener('click', () => {
+        clearTimeout(toastTimer);
+        toastEl.classList.remove('show', 'has-action');
+        opts.onAction();
+      });
+      toastEl.appendChild(btn);
+      toastEl.classList.add('has-action');
+    } else {
+      toastEl.classList.remove('has-action');
+    }
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show', 'has-action');
+    }, duration);
   }
 
   /* ========================
@@ -4700,6 +5059,8 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     document.getElementById('exportMeta').textContent = t.exportMeta;
     document.getElementById('igCaptionText').textContent = t.igCaption;
     document.getElementById('btnUpload').setAttribute('aria-label', t.uploadBtn);
+    const shareLinkBtn = document.getElementById('btnShareLink');
+    if (shareLinkBtn) shareLinkBtn.setAttribute('aria-label', shell.shareApp || t.shareLink);
     document.getElementById('statusModeLabel').textContent = state.mode === 'exif'
       ? t.statusExifMode
       : t.statusCarouselMode.replace('{n}', String(state.carouselPages));
@@ -6079,9 +6440,26 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     }
   }
 
+  function copyTextFallback(text) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    area.style.pointerEvents = 'none';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
   async function shareAppLink() {
     const t = uiText(state.lang);
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : PUBLIC_APP_URL;
+    const isLiveHttp = /^https?:$/.test(location.protocol) &&
+      !/^(127\.0\.0\.1|localhost)$/.test(location.hostname || '');
+    const url = isLiveHttp ? location.origin + location.pathname : PUBLIC_APP_URL;
     if (navigator.share) {
       try {
         await navigator.share({ title: t.appName, url });
@@ -6091,9 +6469,15 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       }
     }
     try {
-      await navigator.clipboard.writeText(url);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(url);
+        showToast(t.toastLinkCopied);
+        return;
+      }
+    } catch { /* fallback below */ }
+    if (copyTextFallback(url)) {
       showToast(t.toastLinkCopied);
-    } catch {
+    } else {
       showToast(t.toastLinkCopyFailed);
     }
   }
@@ -6119,7 +6503,37 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   });
 
   document.getElementById('help').addEventListener('click', () => helpDialog.showModal());
+  helpDialog.addEventListener('click', e => {
+    if (e.target === helpDialog) helpDialog.close();
+  });
   document.getElementById('shareAppBtn').addEventListener('click', shareAppLink);
+  const shareLinkBtnEl = document.getElementById('btnShareLink');
+  if (shareLinkBtnEl) shareLinkBtnEl.addEventListener('click', shareAppLink);
+
+  document.getElementById('btnErrorReset').addEventListener('click', () => {
+    safeStorageRemove(STORAGE_PREFS);
+    safeStorageRemove(STORAGE_LANG);
+    history.go(0);
+  });
+  document.getElementById('btnErrorReload').addEventListener('click', () => {
+    history.go(0);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (helpDialog.open) helpDialog.close();
+      dropZone.classList.remove('drag-over');
+      return;
+    }
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = e.target && e.target.tagName ? e.target.tagName : '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
+      if (!helpDialog.open) {
+        e.preventDefault();
+        helpDialog.showModal();
+      }
+    }
+  });
 
   document.getElementById('btnUpload').addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', e => {
@@ -6128,10 +6542,29 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   });
 
   document.getElementById('btnClearUploads').addEventListener('click', () => {
+    if (!customPhotos.length) return;
+    lastClearedSnapshot = {
+      photos: [...customPhotos],
+      prevIndex: state.sampleIndex
+    };
     customPhotos.length = 0;
     renderSampleThumbs();
     selectSample(0, false);
-    showToast(uiText(state.lang).toastClearedUploads);
+    const t = uiText(state.lang);
+    showToast(t.toastClearedUploads, {
+      duration: 4500,
+      actionLabel: t.undo,
+      onAction: () => {
+        if (!lastClearedSnapshot) return;
+        customPhotos.length = 0;
+        for (const item of lastClearedSnapshot.photos) customPhotos.push(item);
+        const restoreIdx = lastClearedSnapshot.prevIndex;
+        lastClearedSnapshot = null;
+        renderSampleThumbs();
+        selectSample(restoreIdx, false);
+        showToast(uiText(state.lang).toastUndone);
+      }
+    });
   });
 
   ['dragenter', 'dragover'].forEach(ev => {
@@ -6419,6 +6852,20 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   window.filmCarouselCanUpdate = () => customPhotos.length === 0;
   window.filmCarouselParseExif = parseJpegExif;
   window.filmCarouselFormatDate = formatExifDate;
+  window.filmCarouselLoadPrefs = loadPrefs;
+
+  const topbarEl = document.querySelector('.topbar');
+  const syncTopbarHeight = () => {
+    if (topbarEl && topbarEl.getBoundingClientRect && document.documentElement.style && document.documentElement.style.setProperty) {
+      const h = Math.round(topbarEl.getBoundingClientRect().height);
+      if (h > 40) document.documentElement.style.setProperty('--topbar-h', h + 'px');
+    }
+  };
+  syncTopbarHeight();
+  if (typeof ResizeObserver === 'function' && topbarEl) {
+    new ResizeObserver(syncTopbarHeight).observe(topbarEl);
+  }
+  window.addEventListener('resize', syncTopbarHeight);
 
   const versionEl = document.getElementById('version');
   if (versionEl && typeof RELEASE === 'string') versionEl.textContent = RELEASE;

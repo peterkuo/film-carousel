@@ -475,3 +475,81 @@ test('JPEG EXIF parser stays local and rejects malformed buffers safely', () => 
     date: "'26 12 25"
   });
 });
+
+test('R2 baseline: design tokens, reduced-motion, OG meta, R053 share, error hatch & schemaVersion', () => {
+  const page = read('index.html');
+  const css = read('style.css');
+  const js = read('app.js');
+
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(token), 'Missing design token: ' + token);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /:focus-visible/);
+  assert.match(page, /<meta property="og:type" content="website">/);
+  assert.match(page, /<meta property="og:title" content="FilmCarousel">/);
+  assert.match(page, /<meta property="og:description" content="[^"]+"/);
+  assert.match(page, /id="btnShareLink"/);
+  assert.match(page, /id="shareAppBtn"/);
+  assert.match(page, /id="errorBanner"[^>]*hidden/);
+  assert.match(js, /PREFS_SCHEMA_VERSION\s*=\s*1/);
+  assert.match(js, /unhandledrejection/);
+  assert.match(js, /window\.addEventListener\('error'/);
+  assert.match(js, /e\.key === '\?'/);
+  assert.match(js, /e\.key === 'Escape'/);
+  assert.match(js, /1800/);
+
+  // Verify loadPrefs safely falls back on corrupt/non-object JSON and migrates legacy showRedDot
+  const testLoadPrefs = stored => {
+    const noop = () => {};
+    const fakeEl = () => ({
+      classList: { toggle: noop, add: noop, remove: noop, contains: () => false },
+      addEventListener: noop,
+      setAttribute: noop,
+      getAttribute: () => null,
+      replaceChildren: noop,
+      appendChild: noop,
+      append: noop,
+      querySelector: () => fakeEl(),
+      querySelectorAll: () => [],
+      getContext: () => new Proxy({}, {
+        get: (_, prop) => {
+          if (prop === 'createLinearGradient' || prop === 'createRadialGradient') return () => ({ addColorStop: noop });
+          if (prop === 'getImageData' || prop === 'createImageData') return () => ({ data: new Uint8ClampedArray(16) });
+          return noop;
+        }
+      }),
+      toDataURL: () => 'data:image/png;base64,',
+      style: { setProperty: noop },
+      dataset: {}
+    });
+    const win = { addEventListener: noop, matchMedia: () => ({ matches: false }) };
+    runInNewContext(js, {
+      window: win,
+      document: {
+        documentElement: { lang: 'en', dir: 'ltr', style: { setProperty: noop } },
+        title: '',
+        getElementById: () => fakeEl(),
+        createElement: () => fakeEl(),
+        querySelector: () => fakeEl(),
+        querySelectorAll: () => [],
+        addEventListener: noop,
+        createTextNode: s => s
+      },
+      navigator: { languages: ['en'], language: 'en' },
+      location: { search: '', protocol: 'https:', origin: 'https://peterkuo.github.io', hostname: 'peterkuo.github.io', pathname: '/film-carousel/' },
+      localStorage: { getItem: k => k === 'film-carousel.prefs' ? stored : null, setItem: noop, removeItem: noop },
+      history: { go: noop },
+      URLSearchParams, DataView, ArrayBuffer, Uint8Array, Math, Number, String, JSON,
+      Date, setTimeout, clearTimeout,
+      messages, UI_TEXT, matchLanguage, detectLanguage, uiText, RELEASE: 'v003'
+    });
+    return win.filmCarouselLoadPrefs();
+  };
+  assert.equal(testLoadPrefs('{corrupt').frameStyle, 'leica');
+  assert.equal(testLoadPrefs('null').brandAccent, 'leica');
+  assert.equal(testLoadPrefs('[]').carouselPages, 3);
+  assert.equal(testLoadPrefs(JSON.stringify({ showRedDot: false, frameStyle: 'dark' })).brandAccent, 'none');
+  assert.equal(testLoadPrefs(JSON.stringify({ schemaVersion: 1, brandAccent: 'hasselblad', filmGrain: 42 })).filmGrain, 42);
+  assert.equal(testLoadPrefs(JSON.stringify({ schemaVersion: 1, brandAccent: 'hasselblad', filmGrain: 999 })).filmGrain, 100);
+});

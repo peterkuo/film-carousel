@@ -6,11 +6,15 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#121212">
   <meta name="description" content="FilmCarousel — 100% browser-local EXIF archival film frame studio and seamless IG 4:5 carousel slicer. Batch-frame photos, add orange date stamps, grain, vignette, signature accents, and export lossless PNGs in 18 languages.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FilmCarousel">
+  <meta property="og:description" content="100% browser-local EXIF archival film frame studio and seamless IG 4:5 carousel slicer. Zero uploads, zero compression, 18 languages.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FilmCarousel">
   <title>FilmCarousel</title>
   <!-- web:head -->
+  <meta property="og:image" content="https://peterkuo.github.io/film-carousel/icons/app-512.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
@@ -33,7 +37,7 @@
         <strong class="brand-name" id="brandName">FilmCarousel</strong>
       </div>
       <div class="meta-line" dir="ltr">
-        <small id="version">v002</small>
+        <small id="version">v003</small>
         <span class="beta-tag">· Beta</span>
         <span class="byline">by TaiOne</span>
       </div>
@@ -69,9 +73,15 @@
           <span id="exifSourceBadge" class="exif-source-badge hidden" dir="ltr">EXIF READ</span>
         </div>
 
-        <div class="subview-tabs hidden" id="carouselViewTabs" role="tablist" aria-label="Carousel preview view">
-          <button type="button" class="subview-btn active" id="tabCropEditor" role="tab" aria-selected="true" data-ui="tabCrop">Crop Canvas</button>
-          <button type="button" class="subview-btn" id="tabIgPreview" role="tab" aria-selected="false" data-ui="tabIg">IG Swipe Preview</button>
+        <div class="stage-toolbar-actions">
+          <div class="subview-tabs hidden" id="carouselViewTabs" role="tablist" aria-label="Carousel preview view">
+            <button type="button" class="subview-btn active" id="tabCropEditor" role="tab" aria-selected="true" data-ui="tabCrop">Crop Canvas</button>
+            <button type="button" class="subview-btn" id="tabIgPreview" role="tab" aria-selected="false" data-ui="tabIg">IG Swipe Preview</button>
+          </div>
+          <button type="button" class="stage-share-btn" id="btnShareLink" aria-label="Share app link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            <span data-ui="shareLink">Share</span>
+          </button>
         </div>
       </div>
 
@@ -398,6 +408,13 @@
     </div>
   </dialog>
 
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <p class="error-banner-text" id="errorBannerText" data-ui="errorTitle">Something went wrong. Your photos stay on your device.</p>
+    <div class="error-banner-actions">
+      <button type="button" class="error-btn" id="btnErrorReset" data-ui="errorReset">Reset settings</button>
+      <button type="button" class="error-btn primary" id="btnErrorReload" data-ui="errorReload">Reload</button>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
