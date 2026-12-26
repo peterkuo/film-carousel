@@ -244,20 +244,23 @@ input[type="range"]:focus-visible {
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: auto 1fr;
   min-height: calc(100vh - var(--topbar-h));
+  background:
+    radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.035), transparent 60%),
+    linear-gradient(180deg, #141416 0%, #0E0E10 100%);
 }
 
 /* Left Darkroom Stage */
 .stage-area {
+  grid-column: 1;
+  grid-row: 1;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 20px 26px 36px;
-  background:
-    radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.035), transparent 60%),
-    linear-gradient(180deg, #141416 0%, #0E0E10 100%);
+  padding: 20px 26px 24px;
   min-width: 0;
 }
 
@@ -314,6 +317,11 @@ input[type="range"]:focus-visible {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+.exif-source-badge.no-exif {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--text-secondary);
 }
 
 .stage-toolbar-actions {
@@ -431,6 +439,9 @@ input[type="range"]:focus-visible {
   user-select: none;
   touch-action: pan-y;
 }
+#mainCanvas.clickable-upload {
+  cursor: pointer;
+}
 #mainCanvas.pannable {
   cursor: grab;
   touch-action: none;
@@ -453,9 +464,13 @@ input[type="range"]:focus-visible {
 
 /* Sliced Cards Preview Bar */
 .slices-strip-section {
-  width: 100%;
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  justify-self: center;
+  width: calc(100% - 52px);
   max-width: 880px;
-  margin-top: 20px;
+  margin: 0 auto 36px;
   padding: 15px;
   background: rgba(26, 26, 29, 0.78);
   border: 1px solid var(--border-subtle);
@@ -576,11 +591,29 @@ input[type="range"]:focus-visible {
   font-weight: 800;
   color: #FFFFFF;
 }
-.ig-username {
+.ig-username-input {
+  width: 150px;
+  max-width: 100%;
+  padding: 1px 4px;
+  margin-inline-start: -4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 700;
   color: #FFFFFF;
   line-height: 1.2;
+  outline: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+.ig-username-input:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+}
+.ig-username-input:focus-visible {
+  border-color: var(--accent-red);
+  background: rgba(255, 255, 255, 0.1);
 }
 .ig-loc {
   font-size: 10px;
@@ -729,6 +762,8 @@ input[type="range"]:focus-visible {
 
 /* Right Inspector Panel */
 .inspector {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   background: var(--bg-surface);
   border-inline-start: 1px solid var(--border-subtle);
   display: flex;
@@ -807,13 +842,47 @@ input[type="range"]:focus-visible {
   border-color: var(--border-strong);
 }
 
-/* Sample Roll */
+/* Sample Roll — Single-row Horizontal Filmstrip */
 .sample-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
   gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.sample-upload-tile {
+  flex: 0 0 88px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed rgba(230, 57, 70, 0.55);
+  background: rgba(230, 57, 70, 0.09);
+  color: #FFA5AC;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: center;
+}
+.sample-upload-tile:hover {
+  background: rgba(230, 57, 70, 0.2);
+  border-color: var(--accent-red);
+  color: #FFFFFF;
+}
+.sample-upload-tile:active {
+  transform: scale(0.97);
 }
 .sample-item {
+  flex: 0 0 88px;
+  scroll-snap-align: start;
   position: relative;
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -822,7 +891,6 @@ input[type="range"]:focus-visible {
   background: var(--bg-base);
   padding: 0;
   transition: all var(--transition-fast);
-  width: 100%;
   font-family: inherit;
 }
 .sample-item:hover { border-color: rgba(255, 255, 255, 0.3); }
@@ -1049,6 +1117,12 @@ input[type="range"]:focus-visible {
   margin-inline-start: auto;
   letter-spacing: 0;
   text-transform: none;
+}
+.exif-summary-text {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .panel-details-body {
   padding: 4px 12px 12px;
@@ -1540,11 +1614,11 @@ dialog::backdrop {
   color: #FFFFFF;
 }
 
-/* Toast */
+/* Toast (Top Layer via popover="manual", R098) */
 .toast {
   position: fixed;
-  bottom: 24px;
-  left: 50%;
+  inset: auto auto 24px 50%;
+  margin: 0;
   transform: translateX(-50%) translateY(20px);
   display: inline-flex;
   align-items: center;
@@ -1563,6 +1637,10 @@ dialog::backdrop {
   z-index: 120;
   max-width: calc(100vw - 32px);
   text-align: center;
+  overflow: visible;
+}
+.toast:popover-open {
+  display: inline-flex;
 }
 .toast.show {
   opacity: 1;
@@ -1600,7 +1678,8 @@ dialog::backdrop {
     gap: 8px;
   }
   .topbar-brand {
-    max-width: calc(100% - 224px);
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
   }
   .meta-line {
@@ -1648,9 +1727,12 @@ dialog::backdrop {
   }
   .workspace {
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
     min-height: auto;
   }
   .stage-area {
+    grid-column: 1;
+    grid-row: 1;
     padding: 14px 12px 18px;
   }
   .stage-toolbar {
@@ -1660,6 +1742,8 @@ dialog::backdrop {
     max-height: 46vh;
   }
   .inspector {
+    grid-column: 1;
+    grid-row: 2;
     height: auto;
     position: static;
     border-inline-start: none;
@@ -1668,6 +1752,16 @@ dialog::backdrop {
   .inspector-scroll {
     overflow-y: visible;
     padding: 16px 14px 118px;
+  }
+  body.mode-carousel .inspector-scroll {
+    padding-bottom: 20px;
+  }
+  .slices-strip-section {
+    grid-column: 1;
+    grid-row: 3;
+    width: auto;
+    max-width: none;
+    margin: 0 14px 118px;
   }
   .exif-field input {
     font-size: 16px;
@@ -1688,7 +1782,7 @@ dialog::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .toast {
-    bottom: calc(102px + env(safe-area-inset-bottom, 0px));
+    inset: auto auto calc(102px + env(safe-area-inset-bottom, 0px)) 50%;
   }
 }
 
@@ -1698,9 +1792,6 @@ dialog::backdrop {
   }
   .meta-line {
     font-size: 9px;
-  }
-  .topbar-brand {
-    max-width: calc(100% - 210px);
   }
   .lang-select {
     min-width: 6.5rem;

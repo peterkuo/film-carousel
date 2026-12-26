@@ -492,6 +492,9 @@ test('R2 baseline: design tokens, reduced-motion, OG meta, R053 share, error hat
   assert.match(page, /id="btnShareLink"/);
   assert.match(page, /id="shareAppBtn"/);
   assert.match(page, /id="errorBanner"[^>]*hidden/);
+  assert.match(page, /id="toast"[^>]*popover="manual"/);
+  assert.match(page, /<details[^>]*id="detailsExif"/);
+  assert.match(page, /id="sliderPanY"/);
   assert.match(js, /PREFS_SCHEMA_VERSION\s*=\s*1/);
   assert.match(js, /unhandledrejection/);
   assert.match(js, /window\.addEventListener\('error'/);
@@ -547,6 +550,7 @@ test('R2 baseline: design tokens, reduced-motion, OG meta, R053 share, error hat
     return win.filmCarouselLoadPrefs();
   };
   assert.equal(testLoadPrefs('{corrupt').frameStyle, 'leica');
+  assert.equal(testLoadPrefs('{corrupt').showArchiveMark, false);
   assert.equal(testLoadPrefs('null').brandAccent, 'leica');
   assert.equal(testLoadPrefs('[]').carouselPages, 3);
   assert.equal(testLoadPrefs(JSON.stringify({ showRedDot: false, frameStyle: 'dark' })).brandAccent, 'none');

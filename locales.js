@@ -595,7 +595,7 @@ const UI_TEXT = {
     "dropPrompt": "Drop photos to load locally",
     "tabCrop": "Crop Canvas",
     "tabIg": "IG Swipe Preview",
-    "panHint": "Drag horizontally on canvas to compose · Red dashed lines mark IG 4:5 cuts",
+    "panHint": "Drag on canvas to compose (X / Y) · Red dashed lines mark IG 4:5 cuts",
     "exifDropHint": "Upload, drag & drop, or paste (Ctrl+V / ⌘V) one or more local photos — JPEG EXIF auto-fills when present",
     "igSwipeTip": "Swipe or tap arrows to feel the seamless panorama transition",
     "slicesPreviewTitle": "Live Sliced Outputs (Click any slide to download 1080×1350 PNG)",
@@ -644,7 +644,7 @@ const UI_TEXT = {
     "exportCarousel": "Download All Slides",
     "batchExport": "All ({n})",
     "exporting": "Exporting…",
-    "exportMeta": "100% Client-Side Canvas · Zero Compression · No Watermarks",
+    "exportMeta": "100% Client-Side Canvas · Lossless PNG · No Watermarks",
     "toastDownloaded": "High-res framed PNG exported!",
     "toastSliceDl": "Slide {n} (1080×1350 PNG) downloaded!",
     "toastAllSlices": "Exported all {n} seamless 4:5 slides!",
@@ -684,7 +684,12 @@ const UI_TEXT = {
     "toastUndone": "Restored uploaded photos.",
     "errorTitle": "Something went wrong. Your photos stay on your device.",
     "errorReset": "Reset settings",
-    "errorReload": "Reload"
+    "errorReload": "Reload",
+    "lblPanY": "Vertical Pan (Y)",
+    "uploadTile": "Add Photo",
+    "toastUploadedNoExif": "Photo loaded (no EXIF found — tap EXIF Metadata to edit).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "No EXIF · Manual"
   },
   "zh-TW": {
     "appName": "FilmCarousel 膠片相框",
@@ -698,7 +703,7 @@ const UI_TEXT = {
     "dropPrompt": "放開即可在本地載入照片",
     "tabCrop": "裁切畫布",
     "tabIg": "模擬 IG 滑動預覽",
-    "panHint": "可直接在畫布上左右拖曳構圖，紅虛線為 IG 4:5 分頁裁切線",
+    "panHint": "可直接在畫布上拖曳構圖（水平／垂直），紅虛線為 IG 4:5 分頁裁切線",
     "exifDropHint": "點擊上傳、拖曳或貼上（Ctrl+V / ⌘V）單張或多張照片 — 自動讀取 JPEG EXIF 與日期",
     "igSwipeTip": "左右滑動圖片或點擊箭頭，感受無縫跨頁輪播手感",
     "slicesPreviewTitle": "切片成品即時預覽（點擊單張即可下載 1080×1350 PNG）",
@@ -747,7 +752,7 @@ const UI_TEXT = {
     "exportCarousel": "一鍵下載全部切片",
     "batchExport": "批次 ({n})",
     "exporting": "匯出中…",
-    "exportMeta": "100% 本地瀏覽器渲染 · 無壓縮無浮水印",
+    "exportMeta": "100% 本地瀏覽器渲染 · 無損 PNG · 零浮水印",
     "toastDownloaded": "已下載高解析相框成品！",
     "toastSliceDl": "已下載第 {n} 張 1080×1350 切片！",
     "toastAllSlices": "已依序匯出 {n} 張 4:5 無縫切片！",
@@ -787,7 +792,12 @@ const UI_TEXT = {
     "toastUndone": "已復原上傳的照片。",
     "errorTitle": "發生未預期錯誤，照片仍安全留在裝置本機。",
     "errorReset": "重設設定",
-    "errorReload": "重新載入"
+    "errorReload": "重新載入",
+    "lblPanY": "垂直位置 (Pan Y)",
+    "uploadTile": "上傳照片",
+    "toastUploadedNoExif": "已載入照片（未偵測到 EXIF，可展開參數卡手動編輯）。",
+    "exifBadgeRead": "EXIF 自動",
+    "exifBadgeManual": "無 EXIF · 手動"
   },
   "zh-CN": {
     "appName": "FilmCarousel 胶片相框",
@@ -801,7 +811,7 @@ const UI_TEXT = {
     "dropPrompt": "松开即可在本地加载照片",
     "tabCrop": "裁切画布",
     "tabIg": "模拟 IG 滑动预览",
-    "panHint": "可直接在画布上左右拖拽构图，红虚线为 IG 4:5 分页裁切线",
+    "panHint": "可直接在画布上拖拽构图（水平／垂直），红虚线为 IG 4:5 分页裁切线",
     "exifDropHint": "点击上传、拖拽或粘贴（Ctrl+V / ⌘V）单张或多张照片 — 自动读取 JPEG EXIF 与日期",
     "igSwipeTip": "左右滑动图片或点击箭头，体验无缝跨页轮播手感",
     "slicesPreviewTitle": "切片成品实时预览（点击单张即可下载 1080×1350 PNG）",
@@ -850,7 +860,7 @@ const UI_TEXT = {
     "exportCarousel": "一键下载全部切片",
     "batchExport": "批量 ({n})",
     "exporting": "导出中…",
-    "exportMeta": "100% 本地浏览器渲染 · 无压缩无水印",
+    "exportMeta": "100% 本地浏览器渲染 · 无损 PNG · 零水印",
     "toastDownloaded": "已下载高清相框成品！",
     "toastSliceDl": "已下载第 {n} 张 1080×1350 切片！",
     "toastAllSlices": "已依次导出 {n} 张 4:5 无缝切片！",
@@ -890,7 +900,12 @@ const UI_TEXT = {
     "toastUndone": "已恢复上传的照片。",
     "errorTitle": "发生未预期错误，照片仍安全留在本机。",
     "errorReset": "重置设置",
-    "errorReload": "重新加载"
+    "errorReload": "重新加载",
+    "lblPanY": "垂直位置 (Pan Y)",
+    "uploadTile": "上传照片",
+    "toastUploadedNoExif": "已加载照片（未检测到 EXIF，可展开参数卡手动编辑）。",
+    "exifBadgeRead": "EXIF 自动",
+    "exifBadgeManual": "无 EXIF · 手动"
   },
   "ja": {
     "appName": "FilmCarousel フィルム枠",
@@ -993,7 +1008,12 @@ const UI_TEXT = {
     "toastUndone": "追加した写真を復元しました。",
     "errorTitle": "予期しないエラーが発生しました。写真は端末に残っています。",
     "errorReset": "設定をリセット",
-    "errorReload": "再読み込み"
+    "errorReload": "再読み込み",
+    "lblPanY": "上下位置 (Pan Y)",
+    "uploadTile": "写真を追加",
+    "toastUploadedNoExif": "写真を読み込みました（EXIFなし・手動で編集できます）。",
+    "exifBadgeRead": "EXIF 自動",
+    "exifBadgeManual": "EXIFなし・手動"
   },
   "ko": {
     "appName": "FilmCarousel 필름 프레임",
@@ -1096,7 +1116,12 @@ const UI_TEXT = {
     "toastUndone": "업로드한 사진을 복구했습니다.",
     "errorTitle": "예기치 않은 오류가 발생했습니다. 사진은 기기에 안전하게 남아 있습니다.",
     "errorReset": "설정 초기화",
-    "errorReload": "새로고침"
+    "errorReload": "새로고침",
+    "lblPanY": "수직 위치 (Pan Y)",
+    "uploadTile": "사진 추가",
+    "toastUploadedNoExif": "사진을 불러왔습니다 (EXIF 없음 · 직접 편집 가능).",
+    "exifBadgeRead": "EXIF 자동",
+    "exifBadgeManual": "EXIF 없음 · 수동"
   },
   "es": {
     "appName": "FilmCarousel Marcos EXIF",
@@ -1199,7 +1224,12 @@ const UI_TEXT = {
     "toastUndone": "Fotos subidas restauradas.",
     "errorTitle": "Algo salió mal. Tus fotos siguen en tu dispositivo.",
     "errorReset": "Restablecer ajustes",
-    "errorReload": "Recargar"
+    "errorReload": "Recargar",
+    "lblPanY": "Desplazamiento vertical (Y)",
+    "uploadTile": "Añadir foto",
+    "toastUploadedNoExif": "Foto cargada (sin EXIF — abre Metadatos EXIF para editar).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "Sin EXIF · Manual"
   },
   "pt": {
     "appName": "FilmCarousel Molduras EXIF",
@@ -1302,7 +1332,12 @@ const UI_TEXT = {
     "toastUndone": "Fotos enviadas restauradas.",
     "errorTitle": "Algo deu errado. Suas fotos continuam no dispositivo.",
     "errorReset": "Redefinir ajustes",
-    "errorReload": "Recarregar"
+    "errorReload": "Recarregar",
+    "lblPanY": "Posição vertical (Y)",
+    "uploadTile": "Adicionar foto",
+    "toastUploadedNoExif": "Foto carregada (sem EXIF — abra Metadados EXIF para editar).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "Sem EXIF · Manual"
   },
   "fr": {
     "appName": "FilmCarousel Cadres EXIF",
@@ -1405,7 +1440,12 @@ const UI_TEXT = {
     "toastUndone": "Photos importées restaurées.",
     "errorTitle": "Une erreur est survenue. Vos photos restent sur votre appareil.",
     "errorReset": "Réinitialiser",
-    "errorReload": "Recharger"
+    "errorReload": "Recharger",
+    "lblPanY": "Décalage vertical (Y)",
+    "uploadTile": "Ajouter",
+    "toastUploadedNoExif": "Photo chargée (aucun EXIF — ouvrez Métadonnées EXIF pour éditer).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "Sans EXIF · Manuel"
   },
   "de": {
     "appName": "FilmCarousel Filmrahmen",
@@ -1508,7 +1548,12 @@ const UI_TEXT = {
     "toastUndone": "Hochgeladene Fotos wiederhergestellt.",
     "errorTitle": "Ein Fehler ist aufgetreten. Deine Fotos bleiben auf dem Gerät.",
     "errorReset": "Einstellungen zurücksetzen",
-    "errorReload": "Neu laden"
+    "errorReload": "Neu laden",
+    "lblPanY": "Vertikale Position (Y)",
+    "uploadTile": "Foto laden",
+    "toastUploadedNoExif": "Foto geladen (kein EXIF — zum Bearbeiten EXIF-Daten öffnen).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "Kein EXIF · Manuell"
   },
   "it": {
     "appName": "FilmCarousel Cornici EXIF",
@@ -1611,7 +1656,12 @@ const UI_TEXT = {
     "toastUndone": "Foto caricate ripristinate.",
     "errorTitle": "Si è verificato un errore. Le tue foto restano sul dispositivo.",
     "errorReset": "Ripristina impostazioni",
-    "errorReload": "Ricarica"
+    "errorReload": "Ricarica",
+    "lblPanY": "Spostamento verticale (Y)",
+    "uploadTile": "Aggiungi foto",
+    "toastUploadedNoExif": "Foto caricata (nessun EXIF — apri Metadati EXIF per modificare).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "Senza EXIF · Manuale"
   },
   "ru": {
     "appName": "FilmCarousel Плёночные рамки",
@@ -1714,7 +1764,12 @@ const UI_TEXT = {
     "toastUndone": "Загруженные фото восстановлены.",
     "errorTitle": "Произошла ошибка. Ваши фото остаются на устройстве.",
     "errorReset": "Сбросить настройки",
-    "errorReload": "Перезагрузить"
+    "errorReload": "Перезагрузить",
+    "lblPanY": "Сдвиг по вертикали (Y)",
+    "uploadTile": "Добавить",
+    "toastUploadedNoExif": "Фото загружено (нет EXIF — откройте EXIF для правки).",
+    "exifBadgeRead": "EXIF Авто",
+    "exifBadgeManual": "Нет EXIF · Вручную"
   },
   "tr": {
     "appName": "FilmCarousel Film Çerçevesi",
@@ -1817,7 +1872,12 @@ const UI_TEXT = {
     "toastUndone": "Yüklenen fotoğraflar geri yüklendi.",
     "errorTitle": "Bir hata oluştu. Fotoğraflarınız cihazınızda kalır.",
     "errorReset": "Ayarları sıfırla",
-    "errorReload": "Yeniden yükle"
+    "errorReload": "Yeniden yükle",
+    "lblPanY": "Dikey Konum (Y)",
+    "uploadTile": "Fotoğraf Ekle",
+    "toastUploadedNoExif": "Fotoğraf yüklendi (EXIF yok — düzenlemek için EXIF kartını açın).",
+    "exifBadgeRead": "EXIF Oto",
+    "exifBadgeManual": "EXIF Yok · Manuel"
   },
   "ar": {
     "appName": "FilmCarousel إطارات الأفلام",
@@ -1920,7 +1980,12 @@ const UI_TEXT = {
     "toastUndone": "تمت استعادة الصور المرفوعة.",
     "errorTitle": "حدث خطأ غير متوقع. صورك لا تزال على جهازك.",
     "errorReset": "إعادة ضبط الإعدادات",
-    "errorReload": "إعادة التحميل"
+    "errorReload": "إعادة التحميل",
+    "lblPanY": "الإزاحة الرأسية (Y)",
+    "uploadTile": "إضافة صورة",
+    "toastUploadedNoExif": "تم تحميل الصورة (لا توجد بيانات EXIF — افتح بيانات EXIF للتعديل).",
+    "exifBadgeRead": "EXIF تلقائي",
+    "exifBadgeManual": "بدون EXIF · يدوي"
   },
   "hi": {
     "appName": "FilmCarousel फ़िल्म फ़्रेम",
@@ -2023,7 +2088,12 @@ const UI_TEXT = {
     "toastUndone": "अपलोड की गई फ़ोटो वापस आ गईं।",
     "errorTitle": "कुछ गड़बड़ हुई। आपकी फ़ोटो डिवाइस पर सुरक्षित हैं।",
     "errorReset": "सेटिंग्स रीसेट करें",
-    "errorReload": "पुनः लोड करें"
+    "errorReload": "पुनः लोड करें",
+    "lblPanY": "लंबवत स्थिति (Y)",
+    "uploadTile": "फ़ोटो जोड़ें",
+    "toastUploadedNoExif": "फ़ोटो लोड हुई (EXIF नहीं मिला — संपादित करने के लिए EXIF खोलें)।",
+    "exifBadgeRead": "EXIF ऑटो",
+    "exifBadgeManual": "EXIF नहीं · मैन्युअल"
   },
   "bn": {
     "appName": "FilmCarousel ফিল্ম ফ্রেম",
@@ -2126,7 +2196,12 @@ const UI_TEXT = {
     "toastUndone": "আপলোড করা ছবি ফিরিয়ে আনা হয়েছে।",
     "errorTitle": "একটি ত্রুটি ঘটেছে। আপনার ছবি ডিভাইসেই আছে।",
     "errorReset": "সেটিংস রিসেট",
-    "errorReload": "রিলোড"
+    "errorReload": "রিলোড",
+    "lblPanY": "উল্লম্ব অবস্থান (Y)",
+    "uploadTile": "ছবি যোগ করুন",
+    "toastUploadedNoExif": "ছবি লোড হয়েছে (EXIF পাওয়া যায়নি — সম্পাদনা করতে EXIF খুলুন)।",
+    "exifBadgeRead": "EXIF অটো",
+    "exifBadgeManual": "EXIF নেই · ম্যানুয়াল"
   },
   "id": {
     "appName": "FilmCarousel Bingkai Film",
@@ -2229,7 +2304,12 @@ const UI_TEXT = {
     "toastUndone": "Foto unggahan dipulihkan.",
     "errorTitle": "Terjadi kesalahan. Foto Anda tetap di perangkat.",
     "errorReset": "Atur ulang",
-    "errorReload": "Muat ulang"
+    "errorReload": "Muat ulang",
+    "lblPanY": "Posisi Vertikal (Y)",
+    "uploadTile": "Tambah Foto",
+    "toastUploadedNoExif": "Foto dimuat (tanpa EXIF — buka Metadata EXIF untuk mengedit).",
+    "exifBadgeRead": "EXIF Otomatis",
+    "exifBadgeManual": "Tanpa EXIF · Manual"
   },
   "vi": {
     "appName": "FilmCarousel Khung phim EXIF",
@@ -2332,7 +2412,12 @@ const UI_TEXT = {
     "toastUndone": "Đã khôi phục ảnh đã tải lên.",
     "errorTitle": "Đã xảy ra lỗi. Ảnh vẫn ở trên thiết bị của bạn.",
     "errorReset": "Đặt lại cài đặt",
-    "errorReload": "Tải lại"
+    "errorReload": "Tải lại",
+    "lblPanY": "Vị trí dọc (Y)",
+    "uploadTile": "Thêm ảnh",
+    "toastUploadedNoExif": "Đã tải ảnh (không có EXIF — mở thẻ EXIF để chỉnh sửa).",
+    "exifBadgeRead": "EXIF Tự động",
+    "exifBadgeManual": "Không EXIF · Thủ công"
   },
   "th": {
     "appName": "FilmCarousel กรอบฟิล์ม EXIF",
@@ -2435,7 +2520,12 @@ const UI_TEXT = {
     "toastUndone": "กู้คืนรูปที่อัปโหลดแล้ว",
     "errorTitle": "เกิดข้อผิดพลาด รูปภาพยังคงอยู่ในอุปกรณ์ของคุณ",
     "errorReset": "รีเซ็ตการตั้งค่า",
-    "errorReload": "โหลดใหม่"
+    "errorReload": "โหลดใหม่",
+    "lblPanY": "ตำแหน่งแนวตั้ง (Y)",
+    "uploadTile": "เพิ่มรูป",
+    "toastUploadedNoExif": "โหลดรูปแล้ว (ไม่พบ EXIF — เปิดแถบ EXIF เพื่อแก้ไข)",
+    "exifBadgeRead": "EXIF อัตโนมัติ",
+    "exifBadgeManual": "ไม่มี EXIF · กำหนดเอง"
   }
 };
 

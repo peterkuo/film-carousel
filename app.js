@@ -56,7 +56,7 @@
     showExif: true,
     showLocation: true,
     showDateStamp: false,
-    showArchiveMark: true,
+    showArchiveMark: false,
     showGuides: true
   };
 
@@ -102,7 +102,7 @@
         showExif: typeof parsed.showExif === 'boolean' ? parsed.showExif : true,
         showLocation: typeof parsed.showLocation === 'boolean' ? parsed.showLocation : true,
         showDateStamp: typeof parsed.showDateStamp === 'boolean' ? parsed.showDateStamp : false,
-        showArchiveMark: typeof parsed.showArchiveMark === 'boolean' ? parsed.showArchiveMark : true,
+        showArchiveMark: typeof parsed.showArchiveMark === 'boolean' ? parsed.showArchiveMark : false,
         showGuides: typeof parsed.showGuides === 'boolean' ? parsed.showGuides : true
       };
     } catch {
@@ -146,6 +146,7 @@
     filmGrain: prefs.filmGrain,
     filmVignette: prefs.filmVignette,
     panX: 0,
+    panY: 0,
     zoom: 100,
     exif: { ...SAMPLES_META[0] },
     showExif: prefs.showExif,
@@ -347,9 +348,25 @@
   });
 
   let toastTimer = null;
+  let toastHideTimer = null;
+  function hideToastNow() {
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    toastEl.classList.remove('show', 'has-action');
+    toastHideTimer = setTimeout(() => {
+      try {
+        if (typeof toastEl.hidePopover === 'function' && toastEl.matches && toastEl.matches(':popover-open')) {
+          toastEl.hidePopover();
+        }
+      } catch { /* ignore */ }
+    }, 240);
+  }
+
   function showToast(msg, options) {
     const opts = options || {};
     const duration = typeof opts.duration === 'number' ? opts.duration : 1800;
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
     toastEl.replaceChildren(document.createTextNode(msg));
     if (opts.actionLabel && typeof opts.onAction === 'function') {
       const btn = document.createElement('button');
@@ -357,8 +374,7 @@
       btn.className = 'toast-action-btn';
       btn.textContent = opts.actionLabel;
       btn.addEventListener('click', () => {
-        clearTimeout(toastTimer);
-        toastEl.classList.remove('show', 'has-action');
+        hideToastNow();
         opts.onAction();
       });
       toastEl.appendChild(btn);
@@ -366,11 +382,13 @@
     } else {
       toastEl.classList.remove('has-action');
     }
+    try {
+      if (typeof toastEl.showPopover === 'function' && (!toastEl.matches || !toastEl.matches(':popover-open'))) {
+        toastEl.showPopover();
+      }
+    } catch { /* fallback for browsers without Popover API */ }
     toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastEl.classList.remove('show', 'has-action');
-    }, duration);
+    toastTimer = setTimeout(hideToastNow, duration);
   }
 
   /* ========================
@@ -471,6 +489,7 @@
       ? t.statusExifMode
       : t.statusCarouselMode.replace('{n}', String(state.carouselPages));
     updateBatchUi();
+    updateExifSourceBadge();
 
     renderSampleThumbs();
     if (state.mode === 'carousel' && state.sliceDataUrls.length) {
@@ -1254,9 +1273,11 @@
     const drawH = ih * scale;
 
     const maxShiftX = Math.max(0, (drawW - areaW) / 2);
+    const maxShiftY = Math.max(0, (drawH - areaH) / 2);
     const panOffsetX = (state.panX / 50) * Math.max(maxShiftX, areaW * 0.18);
+    const panOffsetY = (state.panY / 50) * maxShiftY;
     const dx = areaX + (areaW - drawW) / 2 + panOffsetX;
-    const dy = areaY + (areaH - drawH) / 2;
+    const dy = areaY + (areaH - drawH) / 2 + panOffsetY;
 
     ctx.save();
     ctx.beginPath();
@@ -1450,6 +1471,7 @@
     if (state.mode === 'exif') {
       renderExifFrame(mainCanvas, currentImage, state.exif, true);
       mainCanvas.classList.remove('pannable');
+      mainCanvas.classList.add('clickable-upload');
       document.getElementById('statusModeLabel').textContent = t.statusExifMode;
     } else {
       lastCarouselCleanCanvas = buildCarouselCleanCanvas(state.carouselPages, currentImage);
@@ -1460,6 +1482,7 @@
         drawCarouselGuides(mainCtx, state.carouselPages, lastCarouselCleanCanvas.height);
       }
       mainCanvas.classList.add('pannable');
+      mainCanvas.classList.remove('clickable-upload');
       document.getElementById('statusModeLabel').textContent =
         t.statusCarouselMode.replace('{n}', String(state.carouselPages));
       document.getElementById('statusResLabel').textContent = `${state.carouselPages * 1080} × 1350 px`;
@@ -1501,6 +1524,23 @@
   function renderSampleThumbs() {
     const t = uiText(state.lang);
     sampleGrid.replaceChildren();
+
+    const uploadTile = document.createElement('button');
+    uploadTile.type = 'button';
+    uploadTile.className = 'sample-upload-tile';
+    uploadTile.id = 'btnFilmstripUpload';
+    uploadTile.setAttribute('aria-label', t.uploadBtn);
+    const plusIcon = document.createElement('span');
+    plusIcon.setAttribute('aria-hidden', 'true');
+    plusIcon.textContent = '+';
+    plusIcon.style.fontSize = '18px';
+    plusIcon.style.lineHeight = '1';
+    const tileLbl = document.createElement('span');
+    tileLbl.textContent = t.uploadTile;
+    uploadTile.append(plusIcon, tileLbl);
+    uploadTile.addEventListener('click', () => fileInput.click());
+    sampleGrid.appendChild(uploadTile);
+
     const entries = [
       ...sampleSources.map((src, i) => ({ canvas: src, label: t.samples[i] })),
       ...customPhotos.map((item, i) => ({ canvas: item.canvas, label: customPhotos.length > 1 ? `${t.myPhoto} ${i + 1}` : t.myPhoto }))
@@ -1521,6 +1561,39 @@
       sampleGrid.appendChild(item);
     });
     updateBatchUi();
+  }
+
+  function updateExifSourceBadge() {
+    const badge = document.getElementById('exifSourceBadge');
+    if (!badge) return;
+    if (state.sampleIndex < sampleSources.length) {
+      badge.classList.add('hidden');
+      badge.classList.remove('no-exif');
+      return;
+    }
+    const t = uiText(state.lang);
+    badge.classList.remove('hidden');
+    if (state.exifReadFromFile) {
+      badge.classList.remove('no-exif');
+      badge.textContent = t.exifBadgeRead;
+    } else {
+      badge.classList.add('no-exif');
+      badge.textContent = t.exifBadgeManual;
+    }
+  }
+
+  function updateExifSummary() {
+    const el = document.getElementById('exifSummaryText');
+    if (!el) return;
+    const parts = [state.exif.camera, state.exif.focal, state.exif.aperture, state.exif.shutter, state.exif.iso]
+      .map(v => (v || '').trim())
+      .filter(Boolean);
+    el.textContent = parts.slice(0, 3).join(' · ') || 'EXIF';
+  }
+
+  function syncDateFieldVisibility() {
+    const wrap = document.getElementById('dateFieldWrap');
+    if (wrap) wrap.classList.toggle('hidden', !state.showDateStamp);
   }
 
   function selectSample(idx, skipThumbRebuild) {
@@ -1547,7 +1620,7 @@
       state.exifReadFromFile = photo.exifReadFromFile;
     }
     syncExifInputs();
-    document.getElementById('exifSourceBadge').classList.toggle('hidden', !state.exifReadFromFile || clamped < sampleSources.length);
+    updateExifSourceBadge();
     resetComposition(true);
     if (!skipThumbRebuild) {
       document.querySelectorAll('.sample-item').forEach((el, i) => {
@@ -1567,6 +1640,7 @@
     document.getElementById('inIso').value = state.exif.iso || '';
     document.getElementById('inLocation').value = state.exif.location || '';
     document.getElementById('inDate').value = state.exif.date || '';
+    updateExifSummary();
   }
 
   function updateLookSummary() {
@@ -1609,14 +1683,18 @@
     document.getElementById('chkShowDate').checked = state.showDateStamp;
     document.getElementById('chkShowArchive').checked = state.showArchiveMark;
     document.getElementById('chkShowGuides').checked = state.showGuides;
+    syncDateFieldVisibility();
     updateLookSummary();
   }
 
   function resetComposition(silent) {
     state.panX = 0;
+    state.panY = 0;
     state.zoom = 100;
     document.getElementById('sliderPanX').value = '0';
     document.getElementById('panXVal').textContent = '0%';
+    document.getElementById('sliderPanY').value = '0';
+    document.getElementById('panYVal').textContent = '0%';
     document.getElementById('sliderZoom').value = '100';
     document.getElementById('zoomVal').textContent = '100%';
     if (!silent) {
@@ -1628,6 +1706,9 @@
   function setMode(mode) {
     state.mode = mode;
     const isCarousel = mode === 'carousel';
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle('mode-carousel', isCarousel);
+    }
     document.getElementById('btnModeExif').classList.toggle('active', !isCarousel);
     document.getElementById('btnModeExif').setAttribute('aria-selected', !isCarousel ? 'true' : 'false');
     document.getElementById('btnModeCarousel').classList.toggle('active', isCarousel);
@@ -1637,7 +1718,6 @@
     document.getElementById('controlsCarousel').classList.toggle('hidden', !isCarousel);
     document.getElementById('carouselViewTabs').classList.toggle('hidden', !isCarousel);
     document.getElementById('slicesStripSection').classList.toggle('hidden', !isCarousel);
-    document.getElementById('rowShowGuides').classList.toggle('hidden', !isCarousel);
     document.getElementById('rowShowArchive').classList.toggle('hidden', isCarousel);
     document.getElementById('panHint').classList.toggle('hidden', !isCarousel);
     document.getElementById('exifDropHint').classList.toggle('hidden', isCarousel);
@@ -1792,7 +1872,7 @@
       const targetIdx = sampleSources.length + customPhotos.length - 1;
       renderSampleThumbs();
       selectSample(targetIdx, false);
-      showToast(single.exifReadFromFile ? t.toastUploadedExif : t.toastUploaded);
+      showToast(single.exifReadFromFile ? t.toastUploadedExif : t.toastUploadedNoExif, { duration: 2400 });
     }
   }
 
@@ -2103,29 +2183,45 @@
     document.getElementById('panXVal').textContent = `${state.panX}%`;
     render();
   });
+  document.getElementById('sliderPanY').addEventListener('input', e => {
+    state.panY = Number(e.target.value);
+    document.getElementById('panYVal').textContent = `${state.panY}%`;
+    render();
+  });
   document.getElementById('sliderZoom').addEventListener('input', e => {
     state.zoom = Number(e.target.value);
     document.getElementById('zoomVal').textContent = `${state.zoom}%`;
     render();
   });
 
-  // Direct Canvas panning in carousel mode
+  // Direct Canvas panning in carousel mode & click-to-upload in EXIF mode
   let isPanning = false;
   let panStartX = 0;
-  let panInitial = 0;
+  let panStartY = 0;
+  let panInitialX = 0;
+  let panInitialY = 0;
+  mainCanvas.addEventListener('click', () => {
+    if (state.mode === 'exif') fileInput.click();
+  });
   mainCanvas.addEventListener('pointerdown', e => {
     if (state.mode !== 'carousel') return;
     isPanning = true;
     panStartX = e.clientX;
-    panInitial = state.panX;
+    panStartY = e.clientY;
+    panInitialX = state.panX;
+    panInitialY = state.panY;
     if (mainCanvas.setPointerCapture) mainCanvas.setPointerCapture(e.pointerId);
   });
   mainCanvas.addEventListener('pointermove', e => {
     if (!isPanning) return;
-    const delta = ((e.clientX - panStartX) / Math.max(200, mainCanvas.clientWidth)) * 100;
-    state.panX = Math.round(Math.max(-50, Math.min(50, panInitial + delta)));
+    const deltaX = ((e.clientX - panStartX) / Math.max(200, mainCanvas.clientWidth)) * 100;
+    const deltaY = ((e.clientY - panStartY) / Math.max(120, mainCanvas.clientHeight)) * 100;
+    state.panX = Math.round(Math.max(-50, Math.min(50, panInitialX + deltaX)));
+    state.panY = Math.round(Math.max(-50, Math.min(50, panInitialY + deltaY)));
     document.getElementById('sliderPanX').value = String(state.panX);
     document.getElementById('panXVal').textContent = `${state.panX}%`;
+    document.getElementById('sliderPanY').value = String(state.panY);
+    document.getElementById('panYVal').textContent = `${state.panY}%`;
     render();
   });
   const endPan = () => {
@@ -2155,15 +2251,25 @@
         const photo = customPhotos[state.sampleIndex - sampleSources.length];
         if (photo) photo.exif[key] = e.target.value;
       }
+      updateExifSummary();
       render();
     });
   }
 
   document.getElementById('chkShowExif').addEventListener('change', e => { state.showExif = e.target.checked; savePrefs(); render(true); });
   document.getElementById('chkShowLocation').addEventListener('change', e => { state.showLocation = e.target.checked; savePrefs(); render(true); });
-  document.getElementById('chkShowDate').addEventListener('change', e => { state.showDateStamp = e.target.checked; savePrefs(); render(true); });
+  document.getElementById('chkShowDate').addEventListener('change', e => { state.showDateStamp = e.target.checked; syncDateFieldVisibility(); savePrefs(); render(true); });
   document.getElementById('chkShowArchive').addEventListener('change', e => { state.showArchiveMark = e.target.checked; savePrefs(); render(true); });
   document.getElementById('chkShowGuides').addEventListener('change', e => { state.showGuides = e.target.checked; savePrefs(); render(); });
+
+  const igHandleInput = document.getElementById('igHandleInput');
+  const igCaptionHandle = document.getElementById('igCaptionHandle');
+  if (igHandleInput && igCaptionHandle) {
+    igHandleInput.addEventListener('input', e => {
+      const handle = e.target.value.trim() || 'film.carousel';
+      igCaptionHandle.textContent = handle;
+    });
+  }
 
   // IG Simulator navigation & mouse swipe
   const igTrack = document.getElementById('igTrack');
@@ -2211,22 +2317,34 @@
   });
 
   document.getElementById('btnExport').addEventListener('click', () => {
+    const btn = document.getElementById('btnExport');
+    if (btn.disabled) return;
+    btn.disabled = true;
     const t = uiText(state.lang);
     if (state.mode === 'exif') {
-      const dataUrl = mainCanvas.toDataURL('image/png');
-      downloadDataUrl(dataUrl, `FilmCarousel-EXIF-${state.frameStyle}.png`);
-      showToast(t.toastDownloaded);
+      setTimeout(() => {
+        try {
+          const dataUrl = mainCanvas.toDataURL('image/png');
+          downloadDataUrl(dataUrl, `FilmCarousel-EXIF-${state.frameStyle}.png`);
+          showToast(t.toastDownloaded);
+        } finally {
+          btn.disabled = false;
+        }
+      }, 0);
     } else {
       if (state.slicesDirty) {
         clearTimeout(sliceDebounceTimer);
         materializeSlices();
       }
-      state.sliceDataUrls.forEach((url, idx) => {
+      const urls = [...state.sliceDataUrls];
+      urls.forEach((url, idx) => {
         setTimeout(() => {
           downloadDataUrl(url, `FilmCarousel-IG-Slide-0${idx + 1}.png`);
+          if (idx === urls.length - 1) btn.disabled = false;
         }, idx * 240);
       });
-      showToast(t.toastAllSlices.replace('{n}', String(state.sliceDataUrls.length)));
+      if (!urls.length) btn.disabled = false;
+      showToast(t.toastAllSlices.replace('{n}', String(urls.length)), { duration: 2600 });
     }
   });
 

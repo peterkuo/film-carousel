@@ -37,7 +37,7 @@
         <strong class="brand-name" id="brandName">FilmCarousel</strong>
       </div>
       <div class="meta-line" dir="ltr">
-        <small id="version">v003</small>
+        <small id="version">v004</small>
         <span class="beta-tag">· Beta</span>
         <span class="byline">by TaiOne</span>
       </div>
@@ -107,7 +107,7 @@
             <div class="ig-user">
               <div class="ig-avatar" aria-hidden="true">FC</div>
               <div>
-                <div class="ig-username" dir="ltr">film.carousel</div>
+                <input type="text" id="igHandleInput" class="ig-username-input" value="film.carousel" maxlength="30" autocomplete="off" dir="ltr" aria-label="Instagram handle">
                 <div class="ig-loc" id="igLocLabel" dir="auto">KYOTO, JAPAN</div>
               </div>
             </div>
@@ -131,23 +131,13 @@
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </div>
           <div class="ig-caption">
-            <strong dir="ltr">film.carousel</strong><span id="igCaptionText">Seamless wide-angle film panorama. Swipe across →</span>
+            <strong id="igCaptionHandle" dir="ltr">film.carousel</strong><span id="igCaptionText">Seamless wide-angle film panorama. Swipe across →</span>
             <span class="ig-exif-tag" id="igCaptionExif" dir="ltr">FUJIFILM X100VI · 23mm · f/2.0 · 1/500s · ISO 400</span>
           </div>
         </div>
         <div class="pan-hint">
           <span data-ui="igSwipeTip">Swipe or tap arrows to feel the seamless panorama transition</span>
         </div>
-      </div>
-
-      <div class="slices-strip-section hidden" id="slicesStripSection">
-        <div class="slices-header">
-          <div class="slices-title">
-            <span class="leica-dot sm-dot" aria-hidden="true"></span>
-            <span data-ui="slicesPreviewTitle">Live Sliced Outputs (Click any slide to download 1080×1350 PNG)</span>
-          </div>
-        </div>
-        <div class="slices-grid" id="slicesGrid"></div>
       </div>
     </section>
 
@@ -226,11 +216,23 @@
             </div>
             <div class="slider-group">
               <div class="slider-head">
+                <label for="sliderPanY" data-ui="lblPanY">Vertical Pan (Y)</label>
+                <span class="slider-val" id="panYVal" dir="ltr">0%</span>
+              </div>
+              <input type="range" id="sliderPanY" min="-50" max="50" value="0" step="1">
+            </div>
+            <div class="slider-group">
+              <div class="slider-head">
                 <label for="sliderZoom" data-ui="lblZoom">Zoom Scale</label>
                 <span class="slider-val" id="zoomVal" dir="ltr">100%</span>
               </div>
               <input type="range" id="sliderZoom" min="100" max="180" value="100" step="1">
             </div>
+            <label class="toggle-row" id="rowShowGuides">
+              <span data-ui="togGuides">Show Red Dashed Guides</span>
+              <input type="checkbox" id="chkShowGuides" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </label>
           </div>
         </div>
 
@@ -256,42 +258,66 @@
           </div>
         </div>
 
-        <div class="panel-section">
-          <div class="section-label">
+        <details class="panel-details" id="detailsExif">
+          <summary class="panel-details-summary">
             <span data-ui="secExifData">EXIF Metadata</span>
-            <span class="mono-tag live-tag" dir="ltr">LIVE</span>
+            <span class="details-meta exif-summary-text" id="exifSummaryText" dir="ltr">FUJIFILM X100VI · 23mm · f/2.0</span>
+          </summary>
+          <div class="panel-details-body">
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span data-ui="togExif">Show EXIF Bar</span>
+                <input type="checkbox" id="chkShowExif" checked>
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
+              <label class="toggle-row">
+                <span data-ui="togLocation">Show Location</span>
+                <input type="checkbox" id="chkShowLocation" checked>
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
+              <label class="toggle-row">
+                <span data-ui="togDate">Show Orange Date Stamp</span>
+                <input type="checkbox" id="chkShowDate">
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
+              <label class="toggle-row" id="rowShowArchive">
+                <span data-ui="togArchive">Show Archive Signature</span>
+                <input type="checkbox" id="chkShowArchive">
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="exif-grid">
+              <div class="exif-field full">
+                <label for="inCamera" data-ui="lblCamera">Camera Model</label>
+                <input type="text" id="inCamera" value="FUJIFILM X100VI" maxlength="48" autocomplete="off" dir="ltr">
+              </div>
+              <div class="exif-field">
+                <label for="inFocal" data-ui="lblFocal">Focal</label>
+                <input type="text" id="inFocal" value="23mm" maxlength="20" autocomplete="off" dir="ltr">
+              </div>
+              <div class="exif-field">
+                <label for="inAperture" data-ui="lblAperture">Aperture</label>
+                <input type="text" id="inAperture" value="f/2.0" maxlength="20" autocomplete="off" dir="ltr">
+              </div>
+              <div class="exif-field">
+                <label for="inShutter" data-ui="lblShutter">Shutter</label>
+                <input type="text" id="inShutter" value="1/500s" maxlength="20" autocomplete="off" dir="ltr">
+              </div>
+              <div class="exif-field">
+                <label for="inIso">ISO</label>
+                <input type="text" id="inIso" value="ISO 400" maxlength="20" autocomplete="off" dir="ltr">
+              </div>
+              <div class="exif-field full">
+                <label for="inLocation" data-ui="lblLocation">Location / Caption</label>
+                <input type="text" id="inLocation" value="KYOTO, JAPAN" maxlength="60" autocomplete="off" dir="auto">
+              </div>
+              <div class="exif-field full hidden" id="dateFieldWrap">
+                <label for="inDate" data-ui="lblDate">Date Stamp</label>
+                <input type="text" id="inDate" value="'25 11 08" maxlength="16" placeholder="'26 12 25" autocomplete="off" dir="ltr">
+              </div>
+            </div>
           </div>
-          <div class="exif-grid">
-            <div class="exif-field full">
-              <label for="inCamera" data-ui="lblCamera">Camera Model</label>
-              <input type="text" id="inCamera" value="FUJIFILM X100VI" maxlength="48" autocomplete="off" dir="ltr">
-            </div>
-            <div class="exif-field">
-              <label for="inFocal" data-ui="lblFocal">Focal</label>
-              <input type="text" id="inFocal" value="23mm" maxlength="20" autocomplete="off" dir="ltr">
-            </div>
-            <div class="exif-field">
-              <label for="inAperture" data-ui="lblAperture">Aperture</label>
-              <input type="text" id="inAperture" value="f/2.0" maxlength="20" autocomplete="off" dir="ltr">
-            </div>
-            <div class="exif-field">
-              <label for="inShutter" data-ui="lblShutter">Shutter</label>
-              <input type="text" id="inShutter" value="1/500s" maxlength="20" autocomplete="off" dir="ltr">
-            </div>
-            <div class="exif-field">
-              <label for="inIso">ISO</label>
-              <input type="text" id="inIso" value="ISO 400" maxlength="20" autocomplete="off" dir="ltr">
-            </div>
-            <div class="exif-field">
-              <label for="inLocation" data-ui="lblLocation">Location / Caption</label>
-              <input type="text" id="inLocation" value="KYOTO, JAPAN" maxlength="60" autocomplete="off" dir="auto">
-            </div>
-            <div class="exif-field">
-              <label for="inDate" data-ui="lblDate">Date Stamp</label>
-              <input type="text" id="inDate" value="'25 11 08" maxlength="16" placeholder="'26 12 25" autocomplete="off" dir="ltr">
-            </div>
-          </div>
-        </div>
+        </details>
 
         <details class="panel-details" id="detailsFilmLook">
           <summary class="panel-details-summary">
@@ -316,37 +342,6 @@
             <button type="button" class="mini-reset-btn align-self-end" id="btnResetLook" data-ui="resetLook">Reset</button>
           </div>
         </details>
-
-        <div class="panel-section">
-          <div class="section-label"><span data-ui="secDetails">Display Options</span></div>
-          <div class="toggle-list">
-            <label class="toggle-row">
-              <span data-ui="togExif">Show EXIF Bar</span>
-              <input type="checkbox" id="chkShowExif" checked>
-              <span class="toggle-switch" aria-hidden="true"></span>
-            </label>
-            <label class="toggle-row">
-              <span data-ui="togLocation">Show Location</span>
-              <input type="checkbox" id="chkShowLocation" checked>
-              <span class="toggle-switch" aria-hidden="true"></span>
-            </label>
-            <label class="toggle-row">
-              <span data-ui="togDate">Show Orange Date Stamp</span>
-              <input type="checkbox" id="chkShowDate">
-              <span class="toggle-switch" aria-hidden="true"></span>
-            </label>
-            <label class="toggle-row" id="rowShowArchive">
-              <span data-ui="togArchive">Show Archive Signature</span>
-              <input type="checkbox" id="chkShowArchive" checked>
-              <span class="toggle-switch" aria-hidden="true"></span>
-            </label>
-            <label class="toggle-row hidden" id="rowShowGuides">
-              <span data-ui="togGuides">Show Red Dashed Guides</span>
-              <input type="checkbox" id="chkShowGuides" checked>
-              <span class="toggle-switch" aria-hidden="true"></span>
-            </label>
-          </div>
-        </div>
       </div>
 
       <div class="inspector-footer">
@@ -362,9 +357,19 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
           </button>
         </div>
-        <div class="cta-meta" id="exportMeta">100% Client-Side Canvas · Zero Compression</div>
+        <div class="cta-meta" id="exportMeta">100% Client-Side Canvas · Lossless PNG · No Watermarks</div>
       </div>
     </aside>
+
+    <section class="slices-strip-section hidden" id="slicesStripSection" aria-label="Sliced outputs">
+      <div class="slices-header">
+        <div class="slices-title">
+          <span class="leica-dot sm-dot" aria-hidden="true"></span>
+          <span data-ui="slicesPreviewTitle">Live Sliced Outputs (Click any slide to download 1080×1350 PNG)</span>
+        </div>
+      </div>
+      <div class="slices-grid" id="slicesGrid"></div>
+    </section>
   </main>
 
   <dialog id="helpDialog" aria-labelledby="guide">
@@ -415,6 +420,6 @@
       <button type="button" class="error-btn primary" id="btnErrorReload" data-ui="errorReload">Reload</button>
     </div>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>

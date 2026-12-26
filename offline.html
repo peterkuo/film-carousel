@@ -261,20 +261,23 @@ input[type="range"]:focus-visible {
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: auto 1fr;
   min-height: calc(100vh - var(--topbar-h));
+  background:
+    radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.035), transparent 60%),
+    linear-gradient(180deg, #141416 0%, #0E0E10 100%);
 }
 
 /* Left Darkroom Stage */
 .stage-area {
+  grid-column: 1;
+  grid-row: 1;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 20px 26px 36px;
-  background:
-    radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.035), transparent 60%),
-    linear-gradient(180deg, #141416 0%, #0E0E10 100%);
+  padding: 20px 26px 24px;
   min-width: 0;
 }
 
@@ -331,6 +334,11 @@ input[type="range"]:focus-visible {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+.exif-source-badge.no-exif {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--text-secondary);
 }
 
 .stage-toolbar-actions {
@@ -448,6 +456,9 @@ input[type="range"]:focus-visible {
   user-select: none;
   touch-action: pan-y;
 }
+#mainCanvas.clickable-upload {
+  cursor: pointer;
+}
 #mainCanvas.pannable {
   cursor: grab;
   touch-action: none;
@@ -470,9 +481,13 @@ input[type="range"]:focus-visible {
 
 /* Sliced Cards Preview Bar */
 .slices-strip-section {
-  width: 100%;
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  justify-self: center;
+  width: calc(100% - 52px);
   max-width: 880px;
-  margin-top: 20px;
+  margin: 0 auto 36px;
   padding: 15px;
   background: rgba(26, 26, 29, 0.78);
   border: 1px solid var(--border-subtle);
@@ -593,11 +608,29 @@ input[type="range"]:focus-visible {
   font-weight: 800;
   color: #FFFFFF;
 }
-.ig-username {
+.ig-username-input {
+  width: 150px;
+  max-width: 100%;
+  padding: 1px 4px;
+  margin-inline-start: -4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 700;
   color: #FFFFFF;
   line-height: 1.2;
+  outline: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+.ig-username-input:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+}
+.ig-username-input:focus-visible {
+  border-color: var(--accent-red);
+  background: rgba(255, 255, 255, 0.1);
 }
 .ig-loc {
   font-size: 10px;
@@ -746,6 +779,8 @@ input[type="range"]:focus-visible {
 
 /* Right Inspector Panel */
 .inspector {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   background: var(--bg-surface);
   border-inline-start: 1px solid var(--border-subtle);
   display: flex;
@@ -824,13 +859,47 @@ input[type="range"]:focus-visible {
   border-color: var(--border-strong);
 }
 
-/* Sample Roll */
+/* Sample Roll — Single-row Horizontal Filmstrip */
 .sample-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
   gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.sample-upload-tile {
+  flex: 0 0 88px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed rgba(230, 57, 70, 0.55);
+  background: rgba(230, 57, 70, 0.09);
+  color: #FFA5AC;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: center;
+}
+.sample-upload-tile:hover {
+  background: rgba(230, 57, 70, 0.2);
+  border-color: var(--accent-red);
+  color: #FFFFFF;
+}
+.sample-upload-tile:active {
+  transform: scale(0.97);
 }
 .sample-item {
+  flex: 0 0 88px;
+  scroll-snap-align: start;
   position: relative;
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -839,7 +908,6 @@ input[type="range"]:focus-visible {
   background: var(--bg-base);
   padding: 0;
   transition: all var(--transition-fast);
-  width: 100%;
   font-family: inherit;
 }
 .sample-item:hover { border-color: rgba(255, 255, 255, 0.3); }
@@ -1066,6 +1134,12 @@ input[type="range"]:focus-visible {
   margin-inline-start: auto;
   letter-spacing: 0;
   text-transform: none;
+}
+.exif-summary-text {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .panel-details-body {
   padding: 4px 12px 12px;
@@ -1557,11 +1631,11 @@ dialog::backdrop {
   color: #FFFFFF;
 }
 
-/* Toast */
+/* Toast (Top Layer via popover="manual", R098) */
 .toast {
   position: fixed;
-  bottom: 24px;
-  left: 50%;
+  inset: auto auto 24px 50%;
+  margin: 0;
   transform: translateX(-50%) translateY(20px);
   display: inline-flex;
   align-items: center;
@@ -1580,6 +1654,10 @@ dialog::backdrop {
   z-index: 120;
   max-width: calc(100vw - 32px);
   text-align: center;
+  overflow: visible;
+}
+.toast:popover-open {
+  display: inline-flex;
 }
 .toast.show {
   opacity: 1;
@@ -1617,7 +1695,8 @@ dialog::backdrop {
     gap: 8px;
   }
   .topbar-brand {
-    max-width: calc(100% - 224px);
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
   }
   .meta-line {
@@ -1665,9 +1744,12 @@ dialog::backdrop {
   }
   .workspace {
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
     min-height: auto;
   }
   .stage-area {
+    grid-column: 1;
+    grid-row: 1;
     padding: 14px 12px 18px;
   }
   .stage-toolbar {
@@ -1677,6 +1759,8 @@ dialog::backdrop {
     max-height: 46vh;
   }
   .inspector {
+    grid-column: 1;
+    grid-row: 2;
     height: auto;
     position: static;
     border-inline-start: none;
@@ -1685,6 +1769,16 @@ dialog::backdrop {
   .inspector-scroll {
     overflow-y: visible;
     padding: 16px 14px 118px;
+  }
+  body.mode-carousel .inspector-scroll {
+    padding-bottom: 20px;
+  }
+  .slices-strip-section {
+    grid-column: 1;
+    grid-row: 3;
+    width: auto;
+    max-width: none;
+    margin: 0 14px 118px;
   }
   .exif-field input {
     font-size: 16px;
@@ -1705,7 +1799,7 @@ dialog::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .toast {
-    bottom: calc(102px + env(safe-area-inset-bottom, 0px));
+    inset: auto auto calc(102px + env(safe-area-inset-bottom, 0px)) 50%;
   }
 }
 
@@ -1715,9 +1809,6 @@ dialog::backdrop {
   }
   .meta-line {
     font-size: 9px;
-  }
-  .topbar-brand {
-    max-width: calc(100% - 210px);
   }
   .lang-select {
     min-width: 6.5rem;
@@ -1745,7 +1836,7 @@ dialog::backdrop {
         <strong class="brand-name" id="brandName">FilmCarousel</strong>
       </div>
       <div class="meta-line" dir="ltr">
-        <small id="version">v003</small>
+        <small id="version">v004</small>
         <span class="beta-tag">· Beta</span>
         <span class="byline">by TaiOne</span>
       </div>
@@ -1815,7 +1906,7 @@ dialog::backdrop {
             <div class="ig-user">
               <div class="ig-avatar" aria-hidden="true">FC</div>
               <div>
-                <div class="ig-username" dir="ltr">film.carousel</div>
+                <input type="text" id="igHandleInput" class="ig-username-input" value="film.carousel" maxlength="30" autocomplete="off" dir="ltr" aria-label="Instagram handle">
                 <div class="ig-loc" id="igLocLabel" dir="auto">KYOTO, JAPAN</div>
               </div>
             </div>
@@ -1839,23 +1930,13 @@ dialog::backdrop {
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </div>
           <div class="ig-caption">
-            <strong dir="ltr">film.carousel</strong><span id="igCaptionText">Seamless wide-angle film panorama. Swipe across →</span>
+            <strong id="igCaptionHandle" dir="ltr">film.carousel</strong><span id="igCaptionText">Seamless wide-angle film panorama. Swipe across →</span>
             <span class="ig-exif-tag" id="igCaptionExif" dir="ltr">FUJIFILM X100VI · 23mm · f/2.0 · 1/500s · ISO 400</span>
           </div>
         </div>
         <div class="pan-hint">
           <span data-ui="igSwipeTip">Swipe or tap arrows to feel the seamless panorama transition</span>
         </div>
-      </div>
-
-      <div class="slices-strip-section hidden" id="slicesStripSection">
-        <div class="slices-header">
-          <div class="slices-title">
-            <span class="leica-dot sm-dot" aria-hidden="true"></span>
-            <span data-ui="slicesPreviewTitle">Live Sliced Outputs (Click any slide to download 1080×1350 PNG)</span>
-          </div>
-        </div>
-        <div class="slices-grid" id="slicesGrid"></div>
       </div>
     </section>
 
@@ -1934,11 +2015,23 @@ dialog::backdrop {
             </div>
             <div class="slider-group">
               <div class="slider-head">
+                <label for="sliderPanY" data-ui="lblPanY">Vertical Pan (Y)</label>
+                <span class="slider-val" id="panYVal" dir="ltr">0%</span>
+              </div>
+              <input type="range" id="sliderPanY" min="-50" max="50" value="0" step="1">
+            </div>
+            <div class="slider-group">
+              <div class="slider-head">
                 <label for="sliderZoom" data-ui="lblZoom">Zoom Scale</label>
                 <span class="slider-val" id="zoomVal" dir="ltr">100%</span>
               </div>
               <input type="range" id="sliderZoom" min="100" max="180" value="100" step="1">
             </div>
+            <label class="toggle-row" id="rowShowGuides">
+              <span data-ui="togGuides">Show Red Dashed Guides</span>
+              <input type="checkbox" id="chkShowGuides" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+            </label>
           </div>
         </div>
 
@@ -1964,42 +2057,66 @@ dialog::backdrop {
           </div>
         </div>
 
-        <div class="panel-section">
-          <div class="section-label">
+        <details class="panel-details" id="detailsExif">
+          <summary class="panel-details-summary">
             <span data-ui="secExifData">EXIF Metadata</span>
-            <span class="mono-tag live-tag" dir="ltr">LIVE</span>
+            <span class="details-meta exif-summary-text" id="exifSummaryText" dir="ltr">FUJIFILM X100VI · 23mm · f/2.0</span>
+          </summary>
+          <div class="panel-details-body">
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span data-ui="togExif">Show EXIF Bar</span>
+                <input type="checkbox" id="chkShowExif" checked>
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
+              <label class="toggle-row">
+                <span data-ui="togLocation">Show Location</span>
+                <input type="checkbox" id="chkShowLocation" checked>
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
+              <label class="toggle-row">
+                <span data-ui="togDate">Show Orange Date Stamp</span>
+                <input type="checkbox" id="chkShowDate">
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
+              <label class="toggle-row" id="rowShowArchive">
+                <span data-ui="togArchive">Show Archive Signature</span>
+                <input type="checkbox" id="chkShowArchive">
+                <span class="toggle-switch" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="exif-grid">
+              <div class="exif-field full">
+                <label for="inCamera" data-ui="lblCamera">Camera Model</label>
+                <input type="text" id="inCamera" value="FUJIFILM X100VI" maxlength="48" autocomplete="off" dir="ltr">
+              </div>
+              <div class="exif-field">
+                <label for="inFocal" data-ui="lblFocal">Focal</label>
+                <input type="text" id="inFocal" value="23mm" maxlength="20" autocomplete="off" dir="ltr">
+              </div>
+              <div class="exif-field">
+                <label for="inAperture" data-ui="lblAperture">Aperture</label>
+                <input type="text" id="inAperture" value="f/2.0" maxlength="20" autocomplete="off" dir="ltr">
+              </div>
+              <div class="exif-field">
+                <label for="inShutter" data-ui="lblShutter">Shutter</label>
+                <input type="text" id="inShutter" value="1/500s" maxlength="20" autocomplete="off" dir="ltr">
+              </div>
+              <div class="exif-field">
+                <label for="inIso">ISO</label>
+                <input type="text" id="inIso" value="ISO 400" maxlength="20" autocomplete="off" dir="ltr">
+              </div>
+              <div class="exif-field full">
+                <label for="inLocation" data-ui="lblLocation">Location / Caption</label>
+                <input type="text" id="inLocation" value="KYOTO, JAPAN" maxlength="60" autocomplete="off" dir="auto">
+              </div>
+              <div class="exif-field full hidden" id="dateFieldWrap">
+                <label for="inDate" data-ui="lblDate">Date Stamp</label>
+                <input type="text" id="inDate" value="'25 11 08" maxlength="16" placeholder="'26 12 25" autocomplete="off" dir="ltr">
+              </div>
+            </div>
           </div>
-          <div class="exif-grid">
-            <div class="exif-field full">
-              <label for="inCamera" data-ui="lblCamera">Camera Model</label>
-              <input type="text" id="inCamera" value="FUJIFILM X100VI" maxlength="48" autocomplete="off" dir="ltr">
-            </div>
-            <div class="exif-field">
-              <label for="inFocal" data-ui="lblFocal">Focal</label>
-              <input type="text" id="inFocal" value="23mm" maxlength="20" autocomplete="off" dir="ltr">
-            </div>
-            <div class="exif-field">
-              <label for="inAperture" data-ui="lblAperture">Aperture</label>
-              <input type="text" id="inAperture" value="f/2.0" maxlength="20" autocomplete="off" dir="ltr">
-            </div>
-            <div class="exif-field">
-              <label for="inShutter" data-ui="lblShutter">Shutter</label>
-              <input type="text" id="inShutter" value="1/500s" maxlength="20" autocomplete="off" dir="ltr">
-            </div>
-            <div class="exif-field">
-              <label for="inIso">ISO</label>
-              <input type="text" id="inIso" value="ISO 400" maxlength="20" autocomplete="off" dir="ltr">
-            </div>
-            <div class="exif-field">
-              <label for="inLocation" data-ui="lblLocation">Location / Caption</label>
-              <input type="text" id="inLocation" value="KYOTO, JAPAN" maxlength="60" autocomplete="off" dir="auto">
-            </div>
-            <div class="exif-field">
-              <label for="inDate" data-ui="lblDate">Date Stamp</label>
-              <input type="text" id="inDate" value="'25 11 08" maxlength="16" placeholder="'26 12 25" autocomplete="off" dir="ltr">
-            </div>
-          </div>
-        </div>
+        </details>
 
         <details class="panel-details" id="detailsFilmLook">
           <summary class="panel-details-summary">
@@ -2024,37 +2141,6 @@ dialog::backdrop {
             <button type="button" class="mini-reset-btn align-self-end" id="btnResetLook" data-ui="resetLook">Reset</button>
           </div>
         </details>
-
-        <div class="panel-section">
-          <div class="section-label"><span data-ui="secDetails">Display Options</span></div>
-          <div class="toggle-list">
-            <label class="toggle-row">
-              <span data-ui="togExif">Show EXIF Bar</span>
-              <input type="checkbox" id="chkShowExif" checked>
-              <span class="toggle-switch" aria-hidden="true"></span>
-            </label>
-            <label class="toggle-row">
-              <span data-ui="togLocation">Show Location</span>
-              <input type="checkbox" id="chkShowLocation" checked>
-              <span class="toggle-switch" aria-hidden="true"></span>
-            </label>
-            <label class="toggle-row">
-              <span data-ui="togDate">Show Orange Date Stamp</span>
-              <input type="checkbox" id="chkShowDate">
-              <span class="toggle-switch" aria-hidden="true"></span>
-            </label>
-            <label class="toggle-row" id="rowShowArchive">
-              <span data-ui="togArchive">Show Archive Signature</span>
-              <input type="checkbox" id="chkShowArchive" checked>
-              <span class="toggle-switch" aria-hidden="true"></span>
-            </label>
-            <label class="toggle-row hidden" id="rowShowGuides">
-              <span data-ui="togGuides">Show Red Dashed Guides</span>
-              <input type="checkbox" id="chkShowGuides" checked>
-              <span class="toggle-switch" aria-hidden="true"></span>
-            </label>
-          </div>
-        </div>
       </div>
 
       <div class="inspector-footer">
@@ -2070,9 +2156,19 @@ dialog::backdrop {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
           </button>
         </div>
-        <div class="cta-meta" id="exportMeta">100% Client-Side Canvas · Zero Compression</div>
+        <div class="cta-meta" id="exportMeta">100% Client-Side Canvas · Lossless PNG · No Watermarks</div>
       </div>
     </aside>
+
+    <section class="slices-strip-section hidden" id="slicesStripSection" aria-label="Sliced outputs">
+      <div class="slices-header">
+        <div class="slices-title">
+          <span class="leica-dot sm-dot" aria-hidden="true"></span>
+          <span data-ui="slicesPreviewTitle">Live Sliced Outputs (Click any slide to download 1080×1350 PNG)</span>
+        </div>
+      </div>
+      <div class="slices-grid" id="slicesGrid"></div>
+    </section>
   </main>
 
   <dialog id="helpDialog" aria-labelledby="guide">
@@ -2123,9 +2219,9 @@ SOFTWARE.</pre></details>
       <button type="button" class="error-btn primary" id="btnErrorReload" data-ui="errorReload">Reload</button>
     </div>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -2725,7 +2821,7 @@ const UI_TEXT = {
     "dropPrompt": "Drop photos to load locally",
     "tabCrop": "Crop Canvas",
     "tabIg": "IG Swipe Preview",
-    "panHint": "Drag horizontally on canvas to compose · Red dashed lines mark IG 4:5 cuts",
+    "panHint": "Drag on canvas to compose (X / Y) · Red dashed lines mark IG 4:5 cuts",
     "exifDropHint": "Upload, drag & drop, or paste (Ctrl+V / ⌘V) one or more local photos — JPEG EXIF auto-fills when present",
     "igSwipeTip": "Swipe or tap arrows to feel the seamless panorama transition",
     "slicesPreviewTitle": "Live Sliced Outputs (Click any slide to download 1080×1350 PNG)",
@@ -2774,7 +2870,7 @@ const UI_TEXT = {
     "exportCarousel": "Download All Slides",
     "batchExport": "All ({n})",
     "exporting": "Exporting…",
-    "exportMeta": "100% Client-Side Canvas · Zero Compression · No Watermarks",
+    "exportMeta": "100% Client-Side Canvas · Lossless PNG · No Watermarks",
     "toastDownloaded": "High-res framed PNG exported!",
     "toastSliceDl": "Slide {n} (1080×1350 PNG) downloaded!",
     "toastAllSlices": "Exported all {n} seamless 4:5 slides!",
@@ -2814,7 +2910,12 @@ const UI_TEXT = {
     "toastUndone": "Restored uploaded photos.",
     "errorTitle": "Something went wrong. Your photos stay on your device.",
     "errorReset": "Reset settings",
-    "errorReload": "Reload"
+    "errorReload": "Reload",
+    "lblPanY": "Vertical Pan (Y)",
+    "uploadTile": "Add Photo",
+    "toastUploadedNoExif": "Photo loaded (no EXIF found — tap EXIF Metadata to edit).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "No EXIF · Manual"
   },
   "zh-TW": {
     "appName": "FilmCarousel 膠片相框",
@@ -2828,7 +2929,7 @@ const UI_TEXT = {
     "dropPrompt": "放開即可在本地載入照片",
     "tabCrop": "裁切畫布",
     "tabIg": "模擬 IG 滑動預覽",
-    "panHint": "可直接在畫布上左右拖曳構圖，紅虛線為 IG 4:5 分頁裁切線",
+    "panHint": "可直接在畫布上拖曳構圖（水平／垂直），紅虛線為 IG 4:5 分頁裁切線",
     "exifDropHint": "點擊上傳、拖曳或貼上（Ctrl+V / ⌘V）單張或多張照片 — 自動讀取 JPEG EXIF 與日期",
     "igSwipeTip": "左右滑動圖片或點擊箭頭，感受無縫跨頁輪播手感",
     "slicesPreviewTitle": "切片成品即時預覽（點擊單張即可下載 1080×1350 PNG）",
@@ -2877,7 +2978,7 @@ const UI_TEXT = {
     "exportCarousel": "一鍵下載全部切片",
     "batchExport": "批次 ({n})",
     "exporting": "匯出中…",
-    "exportMeta": "100% 本地瀏覽器渲染 · 無壓縮無浮水印",
+    "exportMeta": "100% 本地瀏覽器渲染 · 無損 PNG · 零浮水印",
     "toastDownloaded": "已下載高解析相框成品！",
     "toastSliceDl": "已下載第 {n} 張 1080×1350 切片！",
     "toastAllSlices": "已依序匯出 {n} 張 4:5 無縫切片！",
@@ -2917,7 +3018,12 @@ const UI_TEXT = {
     "toastUndone": "已復原上傳的照片。",
     "errorTitle": "發生未預期錯誤，照片仍安全留在裝置本機。",
     "errorReset": "重設設定",
-    "errorReload": "重新載入"
+    "errorReload": "重新載入",
+    "lblPanY": "垂直位置 (Pan Y)",
+    "uploadTile": "上傳照片",
+    "toastUploadedNoExif": "已載入照片（未偵測到 EXIF，可展開參數卡手動編輯）。",
+    "exifBadgeRead": "EXIF 自動",
+    "exifBadgeManual": "無 EXIF · 手動"
   },
   "zh-CN": {
     "appName": "FilmCarousel 胶片相框",
@@ -2931,7 +3037,7 @@ const UI_TEXT = {
     "dropPrompt": "松开即可在本地加载照片",
     "tabCrop": "裁切画布",
     "tabIg": "模拟 IG 滑动预览",
-    "panHint": "可直接在画布上左右拖拽构图，红虚线为 IG 4:5 分页裁切线",
+    "panHint": "可直接在画布上拖拽构图（水平／垂直），红虚线为 IG 4:5 分页裁切线",
     "exifDropHint": "点击上传、拖拽或粘贴（Ctrl+V / ⌘V）单张或多张照片 — 自动读取 JPEG EXIF 与日期",
     "igSwipeTip": "左右滑动图片或点击箭头，体验无缝跨页轮播手感",
     "slicesPreviewTitle": "切片成品实时预览（点击单张即可下载 1080×1350 PNG）",
@@ -2980,7 +3086,7 @@ const UI_TEXT = {
     "exportCarousel": "一键下载全部切片",
     "batchExport": "批量 ({n})",
     "exporting": "导出中…",
-    "exportMeta": "100% 本地浏览器渲染 · 无压缩无水印",
+    "exportMeta": "100% 本地浏览器渲染 · 无损 PNG · 零水印",
     "toastDownloaded": "已下载高清相框成品！",
     "toastSliceDl": "已下载第 {n} 张 1080×1350 切片！",
     "toastAllSlices": "已依次导出 {n} 张 4:5 无缝切片！",
@@ -3020,7 +3126,12 @@ const UI_TEXT = {
     "toastUndone": "已恢复上传的照片。",
     "errorTitle": "发生未预期错误，照片仍安全留在本机。",
     "errorReset": "重置设置",
-    "errorReload": "重新加载"
+    "errorReload": "重新加载",
+    "lblPanY": "垂直位置 (Pan Y)",
+    "uploadTile": "上传照片",
+    "toastUploadedNoExif": "已加载照片（未检测到 EXIF，可展开参数卡手动编辑）。",
+    "exifBadgeRead": "EXIF 自动",
+    "exifBadgeManual": "无 EXIF · 手动"
   },
   "ja": {
     "appName": "FilmCarousel フィルム枠",
@@ -3123,7 +3234,12 @@ const UI_TEXT = {
     "toastUndone": "追加した写真を復元しました。",
     "errorTitle": "予期しないエラーが発生しました。写真は端末に残っています。",
     "errorReset": "設定をリセット",
-    "errorReload": "再読み込み"
+    "errorReload": "再読み込み",
+    "lblPanY": "上下位置 (Pan Y)",
+    "uploadTile": "写真を追加",
+    "toastUploadedNoExif": "写真を読み込みました（EXIFなし・手動で編集できます）。",
+    "exifBadgeRead": "EXIF 自動",
+    "exifBadgeManual": "EXIFなし・手動"
   },
   "ko": {
     "appName": "FilmCarousel 필름 프레임",
@@ -3226,7 +3342,12 @@ const UI_TEXT = {
     "toastUndone": "업로드한 사진을 복구했습니다.",
     "errorTitle": "예기치 않은 오류가 발생했습니다. 사진은 기기에 안전하게 남아 있습니다.",
     "errorReset": "설정 초기화",
-    "errorReload": "새로고침"
+    "errorReload": "새로고침",
+    "lblPanY": "수직 위치 (Pan Y)",
+    "uploadTile": "사진 추가",
+    "toastUploadedNoExif": "사진을 불러왔습니다 (EXIF 없음 · 직접 편집 가능).",
+    "exifBadgeRead": "EXIF 자동",
+    "exifBadgeManual": "EXIF 없음 · 수동"
   },
   "es": {
     "appName": "FilmCarousel Marcos EXIF",
@@ -3329,7 +3450,12 @@ const UI_TEXT = {
     "toastUndone": "Fotos subidas restauradas.",
     "errorTitle": "Algo salió mal. Tus fotos siguen en tu dispositivo.",
     "errorReset": "Restablecer ajustes",
-    "errorReload": "Recargar"
+    "errorReload": "Recargar",
+    "lblPanY": "Desplazamiento vertical (Y)",
+    "uploadTile": "Añadir foto",
+    "toastUploadedNoExif": "Foto cargada (sin EXIF — abre Metadatos EXIF para editar).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "Sin EXIF · Manual"
   },
   "pt": {
     "appName": "FilmCarousel Molduras EXIF",
@@ -3432,7 +3558,12 @@ const UI_TEXT = {
     "toastUndone": "Fotos enviadas restauradas.",
     "errorTitle": "Algo deu errado. Suas fotos continuam no dispositivo.",
     "errorReset": "Redefinir ajustes",
-    "errorReload": "Recarregar"
+    "errorReload": "Recarregar",
+    "lblPanY": "Posição vertical (Y)",
+    "uploadTile": "Adicionar foto",
+    "toastUploadedNoExif": "Foto carregada (sem EXIF — abra Metadados EXIF para editar).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "Sem EXIF · Manual"
   },
   "fr": {
     "appName": "FilmCarousel Cadres EXIF",
@@ -3535,7 +3666,12 @@ const UI_TEXT = {
     "toastUndone": "Photos importées restaurées.",
     "errorTitle": "Une erreur est survenue. Vos photos restent sur votre appareil.",
     "errorReset": "Réinitialiser",
-    "errorReload": "Recharger"
+    "errorReload": "Recharger",
+    "lblPanY": "Décalage vertical (Y)",
+    "uploadTile": "Ajouter",
+    "toastUploadedNoExif": "Photo chargée (aucun EXIF — ouvrez Métadonnées EXIF pour éditer).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "Sans EXIF · Manuel"
   },
   "de": {
     "appName": "FilmCarousel Filmrahmen",
@@ -3638,7 +3774,12 @@ const UI_TEXT = {
     "toastUndone": "Hochgeladene Fotos wiederhergestellt.",
     "errorTitle": "Ein Fehler ist aufgetreten. Deine Fotos bleiben auf dem Gerät.",
     "errorReset": "Einstellungen zurücksetzen",
-    "errorReload": "Neu laden"
+    "errorReload": "Neu laden",
+    "lblPanY": "Vertikale Position (Y)",
+    "uploadTile": "Foto laden",
+    "toastUploadedNoExif": "Foto geladen (kein EXIF — zum Bearbeiten EXIF-Daten öffnen).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "Kein EXIF · Manuell"
   },
   "it": {
     "appName": "FilmCarousel Cornici EXIF",
@@ -3741,7 +3882,12 @@ const UI_TEXT = {
     "toastUndone": "Foto caricate ripristinate.",
     "errorTitle": "Si è verificato un errore. Le tue foto restano sul dispositivo.",
     "errorReset": "Ripristina impostazioni",
-    "errorReload": "Ricarica"
+    "errorReload": "Ricarica",
+    "lblPanY": "Spostamento verticale (Y)",
+    "uploadTile": "Aggiungi foto",
+    "toastUploadedNoExif": "Foto caricata (nessun EXIF — apri Metadati EXIF per modificare).",
+    "exifBadgeRead": "EXIF Auto",
+    "exifBadgeManual": "Senza EXIF · Manuale"
   },
   "ru": {
     "appName": "FilmCarousel Плёночные рамки",
@@ -3844,7 +3990,12 @@ const UI_TEXT = {
     "toastUndone": "Загруженные фото восстановлены.",
     "errorTitle": "Произошла ошибка. Ваши фото остаются на устройстве.",
     "errorReset": "Сбросить настройки",
-    "errorReload": "Перезагрузить"
+    "errorReload": "Перезагрузить",
+    "lblPanY": "Сдвиг по вертикали (Y)",
+    "uploadTile": "Добавить",
+    "toastUploadedNoExif": "Фото загружено (нет EXIF — откройте EXIF для правки).",
+    "exifBadgeRead": "EXIF Авто",
+    "exifBadgeManual": "Нет EXIF · Вручную"
   },
   "tr": {
     "appName": "FilmCarousel Film Çerçevesi",
@@ -3947,7 +4098,12 @@ const UI_TEXT = {
     "toastUndone": "Yüklenen fotoğraflar geri yüklendi.",
     "errorTitle": "Bir hata oluştu. Fotoğraflarınız cihazınızda kalır.",
     "errorReset": "Ayarları sıfırla",
-    "errorReload": "Yeniden yükle"
+    "errorReload": "Yeniden yükle",
+    "lblPanY": "Dikey Konum (Y)",
+    "uploadTile": "Fotoğraf Ekle",
+    "toastUploadedNoExif": "Fotoğraf yüklendi (EXIF yok — düzenlemek için EXIF kartını açın).",
+    "exifBadgeRead": "EXIF Oto",
+    "exifBadgeManual": "EXIF Yok · Manuel"
   },
   "ar": {
     "appName": "FilmCarousel إطارات الأفلام",
@@ -4050,7 +4206,12 @@ const UI_TEXT = {
     "toastUndone": "تمت استعادة الصور المرفوعة.",
     "errorTitle": "حدث خطأ غير متوقع. صورك لا تزال على جهازك.",
     "errorReset": "إعادة ضبط الإعدادات",
-    "errorReload": "إعادة التحميل"
+    "errorReload": "إعادة التحميل",
+    "lblPanY": "الإزاحة الرأسية (Y)",
+    "uploadTile": "إضافة صورة",
+    "toastUploadedNoExif": "تم تحميل الصورة (لا توجد بيانات EXIF — افتح بيانات EXIF للتعديل).",
+    "exifBadgeRead": "EXIF تلقائي",
+    "exifBadgeManual": "بدون EXIF · يدوي"
   },
   "hi": {
     "appName": "FilmCarousel फ़िल्म फ़्रेम",
@@ -4153,7 +4314,12 @@ const UI_TEXT = {
     "toastUndone": "अपलोड की गई फ़ोटो वापस आ गईं।",
     "errorTitle": "कुछ गड़बड़ हुई। आपकी फ़ोटो डिवाइस पर सुरक्षित हैं।",
     "errorReset": "सेटिंग्स रीसेट करें",
-    "errorReload": "पुनः लोड करें"
+    "errorReload": "पुनः लोड करें",
+    "lblPanY": "लंबवत स्थिति (Y)",
+    "uploadTile": "फ़ोटो जोड़ें",
+    "toastUploadedNoExif": "फ़ोटो लोड हुई (EXIF नहीं मिला — संपादित करने के लिए EXIF खोलें)।",
+    "exifBadgeRead": "EXIF ऑटो",
+    "exifBadgeManual": "EXIF नहीं · मैन्युअल"
   },
   "bn": {
     "appName": "FilmCarousel ফিল্ম ফ্রেম",
@@ -4256,7 +4422,12 @@ const UI_TEXT = {
     "toastUndone": "আপলোড করা ছবি ফিরিয়ে আনা হয়েছে।",
     "errorTitle": "একটি ত্রুটি ঘটেছে। আপনার ছবি ডিভাইসেই আছে।",
     "errorReset": "সেটিংস রিসেট",
-    "errorReload": "রিলোড"
+    "errorReload": "রিলোড",
+    "lblPanY": "উল্লম্ব অবস্থান (Y)",
+    "uploadTile": "ছবি যোগ করুন",
+    "toastUploadedNoExif": "ছবি লোড হয়েছে (EXIF পাওয়া যায়নি — সম্পাদনা করতে EXIF খুলুন)।",
+    "exifBadgeRead": "EXIF অটো",
+    "exifBadgeManual": "EXIF নেই · ম্যানুয়াল"
   },
   "id": {
     "appName": "FilmCarousel Bingkai Film",
@@ -4359,7 +4530,12 @@ const UI_TEXT = {
     "toastUndone": "Foto unggahan dipulihkan.",
     "errorTitle": "Terjadi kesalahan. Foto Anda tetap di perangkat.",
     "errorReset": "Atur ulang",
-    "errorReload": "Muat ulang"
+    "errorReload": "Muat ulang",
+    "lblPanY": "Posisi Vertikal (Y)",
+    "uploadTile": "Tambah Foto",
+    "toastUploadedNoExif": "Foto dimuat (tanpa EXIF — buka Metadata EXIF untuk mengedit).",
+    "exifBadgeRead": "EXIF Otomatis",
+    "exifBadgeManual": "Tanpa EXIF · Manual"
   },
   "vi": {
     "appName": "FilmCarousel Khung phim EXIF",
@@ -4462,7 +4638,12 @@ const UI_TEXT = {
     "toastUndone": "Đã khôi phục ảnh đã tải lên.",
     "errorTitle": "Đã xảy ra lỗi. Ảnh vẫn ở trên thiết bị của bạn.",
     "errorReset": "Đặt lại cài đặt",
-    "errorReload": "Tải lại"
+    "errorReload": "Tải lại",
+    "lblPanY": "Vị trí dọc (Y)",
+    "uploadTile": "Thêm ảnh",
+    "toastUploadedNoExif": "Đã tải ảnh (không có EXIF — mở thẻ EXIF để chỉnh sửa).",
+    "exifBadgeRead": "EXIF Tự động",
+    "exifBadgeManual": "Không EXIF · Thủ công"
   },
   "th": {
     "appName": "FilmCarousel กรอบฟิล์ม EXIF",
@@ -4565,7 +4746,12 @@ const UI_TEXT = {
     "toastUndone": "กู้คืนรูปที่อัปโหลดแล้ว",
     "errorTitle": "เกิดข้อผิดพลาด รูปภาพยังคงอยู่ในอุปกรณ์ของคุณ",
     "errorReset": "รีเซ็ตการตั้งค่า",
-    "errorReload": "โหลดใหม่"
+    "errorReload": "โหลดใหม่",
+    "lblPanY": "ตำแหน่งแนวตั้ง (Y)",
+    "uploadTile": "เพิ่มรูป",
+    "toastUploadedNoExif": "โหลดรูปแล้ว (ไม่พบ EXIF — เปิดแถบ EXIF เพื่อแก้ไข)",
+    "exifBadgeRead": "EXIF อัตโนมัติ",
+    "exifBadgeManual": "ไม่มี EXIF · กำหนดเอง"
   }
 };
 
@@ -4650,7 +4836,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     showExif: true,
     showLocation: true,
     showDateStamp: false,
-    showArchiveMark: true,
+    showArchiveMark: false,
     showGuides: true
   };
 
@@ -4696,7 +4882,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
         showExif: typeof parsed.showExif === 'boolean' ? parsed.showExif : true,
         showLocation: typeof parsed.showLocation === 'boolean' ? parsed.showLocation : true,
         showDateStamp: typeof parsed.showDateStamp === 'boolean' ? parsed.showDateStamp : false,
-        showArchiveMark: typeof parsed.showArchiveMark === 'boolean' ? parsed.showArchiveMark : true,
+        showArchiveMark: typeof parsed.showArchiveMark === 'boolean' ? parsed.showArchiveMark : false,
         showGuides: typeof parsed.showGuides === 'boolean' ? parsed.showGuides : true
       };
     } catch {
@@ -4740,6 +4926,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     filmGrain: prefs.filmGrain,
     filmVignette: prefs.filmVignette,
     panX: 0,
+    panY: 0,
     zoom: 100,
     exif: { ...SAMPLES_META[0] },
     showExif: prefs.showExif,
@@ -4941,9 +5128,25 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   });
 
   let toastTimer = null;
+  let toastHideTimer = null;
+  function hideToastNow() {
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    toastEl.classList.remove('show', 'has-action');
+    toastHideTimer = setTimeout(() => {
+      try {
+        if (typeof toastEl.hidePopover === 'function' && toastEl.matches && toastEl.matches(':popover-open')) {
+          toastEl.hidePopover();
+        }
+      } catch { /* ignore */ }
+    }, 240);
+  }
+
   function showToast(msg, options) {
     const opts = options || {};
     const duration = typeof opts.duration === 'number' ? opts.duration : 1800;
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
     toastEl.replaceChildren(document.createTextNode(msg));
     if (opts.actionLabel && typeof opts.onAction === 'function') {
       const btn = document.createElement('button');
@@ -4951,8 +5154,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       btn.className = 'toast-action-btn';
       btn.textContent = opts.actionLabel;
       btn.addEventListener('click', () => {
-        clearTimeout(toastTimer);
-        toastEl.classList.remove('show', 'has-action');
+        hideToastNow();
         opts.onAction();
       });
       toastEl.appendChild(btn);
@@ -4960,11 +5162,13 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     } else {
       toastEl.classList.remove('has-action');
     }
+    try {
+      if (typeof toastEl.showPopover === 'function' && (!toastEl.matches || !toastEl.matches(':popover-open'))) {
+        toastEl.showPopover();
+      }
+    } catch { /* fallback for browsers without Popover API */ }
     toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastEl.classList.remove('show', 'has-action');
-    }, duration);
+    toastTimer = setTimeout(hideToastNow, duration);
   }
 
   /* ========================
@@ -5065,6 +5269,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       ? t.statusExifMode
       : t.statusCarouselMode.replace('{n}', String(state.carouselPages));
     updateBatchUi();
+    updateExifSourceBadge();
 
     renderSampleThumbs();
     if (state.mode === 'carousel' && state.sliceDataUrls.length) {
@@ -5848,9 +6053,11 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     const drawH = ih * scale;
 
     const maxShiftX = Math.max(0, (drawW - areaW) / 2);
+    const maxShiftY = Math.max(0, (drawH - areaH) / 2);
     const panOffsetX = (state.panX / 50) * Math.max(maxShiftX, areaW * 0.18);
+    const panOffsetY = (state.panY / 50) * maxShiftY;
     const dx = areaX + (areaW - drawW) / 2 + panOffsetX;
-    const dy = areaY + (areaH - drawH) / 2;
+    const dy = areaY + (areaH - drawH) / 2 + panOffsetY;
 
     ctx.save();
     ctx.beginPath();
@@ -6044,6 +6251,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     if (state.mode === 'exif') {
       renderExifFrame(mainCanvas, currentImage, state.exif, true);
       mainCanvas.classList.remove('pannable');
+      mainCanvas.classList.add('clickable-upload');
       document.getElementById('statusModeLabel').textContent = t.statusExifMode;
     } else {
       lastCarouselCleanCanvas = buildCarouselCleanCanvas(state.carouselPages, currentImage);
@@ -6054,6 +6262,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
         drawCarouselGuides(mainCtx, state.carouselPages, lastCarouselCleanCanvas.height);
       }
       mainCanvas.classList.add('pannable');
+      mainCanvas.classList.remove('clickable-upload');
       document.getElementById('statusModeLabel').textContent =
         t.statusCarouselMode.replace('{n}', String(state.carouselPages));
       document.getElementById('statusResLabel').textContent = `${state.carouselPages * 1080} × 1350 px`;
@@ -6095,6 +6304,23 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   function renderSampleThumbs() {
     const t = uiText(state.lang);
     sampleGrid.replaceChildren();
+
+    const uploadTile = document.createElement('button');
+    uploadTile.type = 'button';
+    uploadTile.className = 'sample-upload-tile';
+    uploadTile.id = 'btnFilmstripUpload';
+    uploadTile.setAttribute('aria-label', t.uploadBtn);
+    const plusIcon = document.createElement('span');
+    plusIcon.setAttribute('aria-hidden', 'true');
+    plusIcon.textContent = '+';
+    plusIcon.style.fontSize = '18px';
+    plusIcon.style.lineHeight = '1';
+    const tileLbl = document.createElement('span');
+    tileLbl.textContent = t.uploadTile;
+    uploadTile.append(plusIcon, tileLbl);
+    uploadTile.addEventListener('click', () => fileInput.click());
+    sampleGrid.appendChild(uploadTile);
+
     const entries = [
       ...sampleSources.map((src, i) => ({ canvas: src, label: t.samples[i] })),
       ...customPhotos.map((item, i) => ({ canvas: item.canvas, label: customPhotos.length > 1 ? `${t.myPhoto} ${i + 1}` : t.myPhoto }))
@@ -6115,6 +6341,39 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       sampleGrid.appendChild(item);
     });
     updateBatchUi();
+  }
+
+  function updateExifSourceBadge() {
+    const badge = document.getElementById('exifSourceBadge');
+    if (!badge) return;
+    if (state.sampleIndex < sampleSources.length) {
+      badge.classList.add('hidden');
+      badge.classList.remove('no-exif');
+      return;
+    }
+    const t = uiText(state.lang);
+    badge.classList.remove('hidden');
+    if (state.exifReadFromFile) {
+      badge.classList.remove('no-exif');
+      badge.textContent = t.exifBadgeRead;
+    } else {
+      badge.classList.add('no-exif');
+      badge.textContent = t.exifBadgeManual;
+    }
+  }
+
+  function updateExifSummary() {
+    const el = document.getElementById('exifSummaryText');
+    if (!el) return;
+    const parts = [state.exif.camera, state.exif.focal, state.exif.aperture, state.exif.shutter, state.exif.iso]
+      .map(v => (v || '').trim())
+      .filter(Boolean);
+    el.textContent = parts.slice(0, 3).join(' · ') || 'EXIF';
+  }
+
+  function syncDateFieldVisibility() {
+    const wrap = document.getElementById('dateFieldWrap');
+    if (wrap) wrap.classList.toggle('hidden', !state.showDateStamp);
   }
 
   function selectSample(idx, skipThumbRebuild) {
@@ -6141,7 +6400,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       state.exifReadFromFile = photo.exifReadFromFile;
     }
     syncExifInputs();
-    document.getElementById('exifSourceBadge').classList.toggle('hidden', !state.exifReadFromFile || clamped < sampleSources.length);
+    updateExifSourceBadge();
     resetComposition(true);
     if (!skipThumbRebuild) {
       document.querySelectorAll('.sample-item').forEach((el, i) => {
@@ -6161,6 +6420,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     document.getElementById('inIso').value = state.exif.iso || '';
     document.getElementById('inLocation').value = state.exif.location || '';
     document.getElementById('inDate').value = state.exif.date || '';
+    updateExifSummary();
   }
 
   function updateLookSummary() {
@@ -6203,14 +6463,18 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     document.getElementById('chkShowDate').checked = state.showDateStamp;
     document.getElementById('chkShowArchive').checked = state.showArchiveMark;
     document.getElementById('chkShowGuides').checked = state.showGuides;
+    syncDateFieldVisibility();
     updateLookSummary();
   }
 
   function resetComposition(silent) {
     state.panX = 0;
+    state.panY = 0;
     state.zoom = 100;
     document.getElementById('sliderPanX').value = '0';
     document.getElementById('panXVal').textContent = '0%';
+    document.getElementById('sliderPanY').value = '0';
+    document.getElementById('panYVal').textContent = '0%';
     document.getElementById('sliderZoom').value = '100';
     document.getElementById('zoomVal').textContent = '100%';
     if (!silent) {
@@ -6222,6 +6486,9 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   function setMode(mode) {
     state.mode = mode;
     const isCarousel = mode === 'carousel';
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle('mode-carousel', isCarousel);
+    }
     document.getElementById('btnModeExif').classList.toggle('active', !isCarousel);
     document.getElementById('btnModeExif').setAttribute('aria-selected', !isCarousel ? 'true' : 'false');
     document.getElementById('btnModeCarousel').classList.toggle('active', isCarousel);
@@ -6231,7 +6498,6 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     document.getElementById('controlsCarousel').classList.toggle('hidden', !isCarousel);
     document.getElementById('carouselViewTabs').classList.toggle('hidden', !isCarousel);
     document.getElementById('slicesStripSection').classList.toggle('hidden', !isCarousel);
-    document.getElementById('rowShowGuides').classList.toggle('hidden', !isCarousel);
     document.getElementById('rowShowArchive').classList.toggle('hidden', isCarousel);
     document.getElementById('panHint').classList.toggle('hidden', !isCarousel);
     document.getElementById('exifDropHint').classList.toggle('hidden', isCarousel);
@@ -6386,7 +6652,7 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
       const targetIdx = sampleSources.length + customPhotos.length - 1;
       renderSampleThumbs();
       selectSample(targetIdx, false);
-      showToast(single.exifReadFromFile ? t.toastUploadedExif : t.toastUploaded);
+      showToast(single.exifReadFromFile ? t.toastUploadedExif : t.toastUploadedNoExif, { duration: 2400 });
     }
   }
 
@@ -6697,29 +6963,45 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
     document.getElementById('panXVal').textContent = `${state.panX}%`;
     render();
   });
+  document.getElementById('sliderPanY').addEventListener('input', e => {
+    state.panY = Number(e.target.value);
+    document.getElementById('panYVal').textContent = `${state.panY}%`;
+    render();
+  });
   document.getElementById('sliderZoom').addEventListener('input', e => {
     state.zoom = Number(e.target.value);
     document.getElementById('zoomVal').textContent = `${state.zoom}%`;
     render();
   });
 
-  // Direct Canvas panning in carousel mode
+  // Direct Canvas panning in carousel mode & click-to-upload in EXIF mode
   let isPanning = false;
   let panStartX = 0;
-  let panInitial = 0;
+  let panStartY = 0;
+  let panInitialX = 0;
+  let panInitialY = 0;
+  mainCanvas.addEventListener('click', () => {
+    if (state.mode === 'exif') fileInput.click();
+  });
   mainCanvas.addEventListener('pointerdown', e => {
     if (state.mode !== 'carousel') return;
     isPanning = true;
     panStartX = e.clientX;
-    panInitial = state.panX;
+    panStartY = e.clientY;
+    panInitialX = state.panX;
+    panInitialY = state.panY;
     if (mainCanvas.setPointerCapture) mainCanvas.setPointerCapture(e.pointerId);
   });
   mainCanvas.addEventListener('pointermove', e => {
     if (!isPanning) return;
-    const delta = ((e.clientX - panStartX) / Math.max(200, mainCanvas.clientWidth)) * 100;
-    state.panX = Math.round(Math.max(-50, Math.min(50, panInitial + delta)));
+    const deltaX = ((e.clientX - panStartX) / Math.max(200, mainCanvas.clientWidth)) * 100;
+    const deltaY = ((e.clientY - panStartY) / Math.max(120, mainCanvas.clientHeight)) * 100;
+    state.panX = Math.round(Math.max(-50, Math.min(50, panInitialX + deltaX)));
+    state.panY = Math.round(Math.max(-50, Math.min(50, panInitialY + deltaY)));
     document.getElementById('sliderPanX').value = String(state.panX);
     document.getElementById('panXVal').textContent = `${state.panX}%`;
+    document.getElementById('sliderPanY').value = String(state.panY);
+    document.getElementById('panYVal').textContent = `${state.panY}%`;
     render();
   });
   const endPan = () => {
@@ -6749,15 +7031,25 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
         const photo = customPhotos[state.sampleIndex - sampleSources.length];
         if (photo) photo.exif[key] = e.target.value;
       }
+      updateExifSummary();
       render();
     });
   }
 
   document.getElementById('chkShowExif').addEventListener('change', e => { state.showExif = e.target.checked; savePrefs(); render(true); });
   document.getElementById('chkShowLocation').addEventListener('change', e => { state.showLocation = e.target.checked; savePrefs(); render(true); });
-  document.getElementById('chkShowDate').addEventListener('change', e => { state.showDateStamp = e.target.checked; savePrefs(); render(true); });
+  document.getElementById('chkShowDate').addEventListener('change', e => { state.showDateStamp = e.target.checked; syncDateFieldVisibility(); savePrefs(); render(true); });
   document.getElementById('chkShowArchive').addEventListener('change', e => { state.showArchiveMark = e.target.checked; savePrefs(); render(true); });
   document.getElementById('chkShowGuides').addEventListener('change', e => { state.showGuides = e.target.checked; savePrefs(); render(); });
+
+  const igHandleInput = document.getElementById('igHandleInput');
+  const igCaptionHandle = document.getElementById('igCaptionHandle');
+  if (igHandleInput && igCaptionHandle) {
+    igHandleInput.addEventListener('input', e => {
+      const handle = e.target.value.trim() || 'film.carousel';
+      igCaptionHandle.textContent = handle;
+    });
+  }
 
   // IG Simulator navigation & mouse swipe
   const igTrack = document.getElementById('igTrack');
@@ -6805,22 +7097,34 @@ if (typeof module !== 'undefined') module.exports = { messages, UI_TEXT, matchLa
   });
 
   document.getElementById('btnExport').addEventListener('click', () => {
+    const btn = document.getElementById('btnExport');
+    if (btn.disabled) return;
+    btn.disabled = true;
     const t = uiText(state.lang);
     if (state.mode === 'exif') {
-      const dataUrl = mainCanvas.toDataURL('image/png');
-      downloadDataUrl(dataUrl, `FilmCarousel-EXIF-${state.frameStyle}.png`);
-      showToast(t.toastDownloaded);
+      setTimeout(() => {
+        try {
+          const dataUrl = mainCanvas.toDataURL('image/png');
+          downloadDataUrl(dataUrl, `FilmCarousel-EXIF-${state.frameStyle}.png`);
+          showToast(t.toastDownloaded);
+        } finally {
+          btn.disabled = false;
+        }
+      }, 0);
     } else {
       if (state.slicesDirty) {
         clearTimeout(sliceDebounceTimer);
         materializeSlices();
       }
-      state.sliceDataUrls.forEach((url, idx) => {
+      const urls = [...state.sliceDataUrls];
+      urls.forEach((url, idx) => {
         setTimeout(() => {
           downloadDataUrl(url, `FilmCarousel-IG-Slide-0${idx + 1}.png`);
+          if (idx === urls.length - 1) btn.disabled = false;
         }, idx * 240);
       });
-      showToast(t.toastAllSlices.replace('{n}', String(state.sliceDataUrls.length)));
+      if (!urls.length) btn.disabled = false;
+      showToast(t.toastAllSlices.replace('{n}', String(urls.length)), { duration: 2600 });
     }
   });
 

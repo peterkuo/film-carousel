@@ -2,7 +2,7 @@
 
 [Open FilmCarousel](https://peterkuo.github.io/film-carousel/) · [More web apps](https://peterkuo.github.io/webApps/)
 
-**FilmCarousel** is a 100% client-side darkroom studio (`v003 · Beta`) for iPhone, iPad, Android phones and tablets, and desktop browsers. Turn any photo into a gallery-ready **EXIF archival film frame** or slice wide-angle shots into **seamless 2- or 3-slide Instagram 4:5 carousels** (`1080×1350` PNG per slide) — with zero uploads, zero compression, and zero watermarks.
+**FilmCarousel** is a 100% client-side darkroom studio (`v004 · Beta`) for iPhone, iPad, Android phones and tablets, and desktop browsers. Turn any photo into a gallery-ready **EXIF archival film frame** or slice wide-angle shots into **seamless 2- or 3-slide Instagram 4:5 carousels** (`1080×1350` PNG per slide) — with zero uploads, lossless PNG encoding, and zero watermarks.
 
 ## Key features
 
@@ -11,7 +11,7 @@
 - **4 archival film frame styles & 3 signature accent bars**: Leica Archival, Polaroid Wide, Darkroom Gallery, and Frosted Glass — paired with Leica Red dot, Hasselblad Orange bar, Fujifilm Green/Red strip, or minimal None.
 - **Analog film touches**: Toggleable glowing orange quartz **date stamp** (`'26 12 25`) plus a collapsible **Film Texture** drawer with **Grain** and **Vignette** sliders.
 - **Batch photo framing**: Select or drop up to **12 photos** at once, preserving individual EXIF per photo, previewing each frame, and batch-exporting them sequentially with one click.
-- **Seamless IG 4:5 carousel slicer**: Choose 2 slides (`8:5`) or 3 slides (`12:5`), pick Full Bleed / Paper Mat / Dark Mat backdrops, drag horizontally directly on the canvas to frame cuts away from faces, and preview the swipe inside a built-in IG phone simulator.
+- **Seamless IG 4:5 carousel slicer**: Choose 2 slides (`8:5`) or 3 slides (`12:5`), pick Full Bleed / Paper Mat / Dark Mat backdrops, drag horizontally or vertically directly on the canvas to frame cuts away from faces, and preview the swipe inside a built-in IG phone simulator with an editable handle.
 - **Lossless client-side export**: Download single framed PNGs, batch-export uploaded sets, tap any individual slide card (`1080×1350` PNG — ideal on iOS Safari), export all slides sequentially, or use system share where supported.
 - **Full 18-language studio UI**: Interface, controls, help dialog, update prompts, and offline labels are translated across all 18 supported languages with RTL support for Arabic.
 

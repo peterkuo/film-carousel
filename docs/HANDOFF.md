@@ -15,11 +15,15 @@
   - **R053 分享按鈕（`main`）**：於畫布工具列新增 `#btnShareLink` 乾淨網址分享／複製按鈕（本機或 `file://` 自動複製 `https://peterkuo.github.io/film-carousel/`，含 `execCommand('copy')` 降級），保留匯出列 `#btnShareOutput` 圖片系統分享鍵與「？」頂端 `#shareAppBtn`；補齊全 18 語系 6 個新鍵（`shareLink`、`undo`、`toastUndone`、`errorTitle`、`errorReset`、`errorReload`）。
   - **GitHub Actions CI**：新增 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`（靜態/離線單元驗證＋桌面/手機無頭瀏覽器煙霧測試＋公開 `main` Pages 查核）。
   - **封存與版標**：將 `v002`（`19a139149ea7e769aab89989bf61ee9b2512d073`）封存為 `history/v002.html`；維持 `v003 · Beta` 至實體手機實測通過後再拍板轉正。
+- **2026-12-26 `v004 · Beta` 依 `docs/REVIEW.md` 完成 Top 3 與關鍵修繕（本輪）**：
+  - **收斂常駐 EXIF 表單與真正零浮水印**：將 `DEFAULT_PREFS.showArchiveMark` 預設改為 `false`（兌現零浮水印承諾）；將 7 格 EXIF 輸入與顯示開關（EXIF／地點／橘色日期／落款）收斂進可折疊 `<details id="detailsExif">` 摘要卡，移除工程 `LIVE` 徽章，開啟「橘色日期」才顯示 `#inDate` 欄；`#rowShowGuides` 就近移至 Carousel 構圖區；精準更新匯出副標文案為無損 PNG。
+  - **單排橫向膠卷條與手機動線修正**：`#sampleGrid` 改為單排橫向捲動膠卷列，最左側固定虛線 `+ 上傳照片` 膠片磚，並支援 EXIF 模式點擊 `#mainCanvas` 直接選檔；`#slicesStripSection` 改以 CSS Grid 排版，桌面維持左欄畫布下方、手機（`≤960px`）移至 `.inspector` 設定控制區之後；手機頂列 `.topbar-brand` 改為 flex 彈性寬度取代寫死 `224px`。
+  - **垂直構圖 `panY`、無 EXIF 引導與細節打磨**：Carousel 模式新增 `panY` 垂直拖曳與滑桿；上傳無 EXIF 圖片時顯示溫和灰標 `No EXIF · Manual` 與明確 Toast 引導；`#btnExport` 新增防連點忙碌鎖定；IG 模擬器帳號名改為可點擊自訂編輯；`#toast` 升級 `popover="manual"`（R098 Top Layer Toast），避免被 `<dialog>` 遮蔽；全 18 語系補齊 5 個新鍵（102 keys）。
 - R053 分享歸類：成果／互動型，主頁畫布工具列提供乾淨連結分享鍵 `#btnShareLink`，支援檔案分享裝置同時於匯出列提供圖片分享鍵 `#btnShareOutput`，「？」頂端保留 `#shareAppBtn`。
 
 ## 檔案分工、資料保存、版本與快取機制
 - `index.html` / `style.css` / `app.js` / `locales.js` / `site.js` / `download.js` / `versions.js` / `sw.js` / `version.js` / `manifest.webmanifest` / `icons/app-*.png` / `offline.html` / `history/index.json` / `history/v001.html` / `history/v002.html` / `tools/smoke.mjs` / `.github/workflows/verify.yml`。
-- `version.js` 嚴格格式 `const RELEASE = 'v003';`；頁首顯示 `v003 · Beta by TaiOne`。
+- `version.js` 嚴格格式 `const RELEASE = 'v004';`；頁首顯示 `v004 · Beta by TaiOne`。
 - `localStorage` 僅保存 `film-carousel.language`（手動語系）與 `film-carousel.prefs`（含 `schemaVersion: 1`，保存相框／比例／跨頁數／底板／`brandAccent`／`filmGrain`／`filmVignette`／顯示開關），絕不保存圖片或上傳照片 EXIF。
 - `sw.js` 隔離 `browser` 與 `manual` 雙快取；`window.filmCarouselCanUpdate()` 於 `customPhotos.length > 0` 時防止手動更新直接重整遺失畫面。
 
@@ -57,6 +61,11 @@ node tools/preview.mjs
 - Google Search Console：尚未設定個別驗證碼。
 
 ## 已測項目與結果、實機待測項目
+- **2026-12-26 自動化驗收（`v004 · Beta`）**：
+  - `node tools/prepare-preview.mjs`：`Preview v004` 並重建 `offline.html`：**PASS**
+  - `node --test tools/verify.mjs`：**21 / 21 PASS**（新增 `showArchiveMark` 預設 `false`、`#detailsExif`、`#sliderPanY`、`popover="manual"` R098 斷言）
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs film-carousel`：**PASS（0 error, 0 warn）**
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs film-carousel`：**PASS（5/5 gates）**
 - **2026-12-25 自動化驗收（`v003 · Beta`）**：
   - `node --check` 全部 7 支 JS 檔 + `tools/smoke.mjs`：**PASS**
   - `node tools/history.mjs 19a1391...` 封存 `v002`：`history/v002.html` + `history/index.json`：**PASS**

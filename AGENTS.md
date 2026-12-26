@@ -9,7 +9,7 @@
 ## 本專案特有需求與例外
 
 - 專案路徑、儲存庫與 Pages 子路徑一致：`film-carousel` → `https://peterkuo.github.io/film-carousel/`。
-- `v003 · Beta` 現況：全 18 語系工作台與共用殼層翻譯皆已補齊；`tools/directory-names.json` 已填齊 18 語系名稱。維持 `Beta` 標記至實體手機實測（iOS Safari / Android Chrome）完成後再拍板轉正。
-- `version.js` 維持嚴格格式 `const RELEASE = 'v003';`（每次改版由 `prepare-preview.mjs` 遞增）；頁首版號旁以純文字低調顯示 `· Beta` 與 `by TaiOne`（不可點擊、可選取複製）。
+- `v004 · Beta` 現況：全 18 語系工作台與共用殼層翻譯皆已補齊；`tools/directory-names.json` 已填齊 18 語系名稱。維持 `Beta` 標記至實體手機實測（iOS Safari / Android Chrome）完成後再拍板轉正。
+- `version.js` 維持嚴格格式 `const RELEASE = 'v004';`（每次改版由 `prepare-preview.mjs` 遞增）；頁首版號旁以純文字低調顯示 `· Beta` 與 `by TaiOne`（不可點擊、可選取複製）。
 - 隱私底線：圖片全程於瀏覽器本地 Canvas 處理與重繪，絕不上傳、不存入 `localStorage`，且預設不將 GPS 座標印上相框；`localStorage` 僅保存語言偏好與相框/切片外觀選項。
 - 僅 `offline.html` 與 `history/vNNN.html` 放行 R042 說明頁底部的 `https://peterkuo.github.io/webApps/` 外部連結，其餘外部資源一律禁止。
