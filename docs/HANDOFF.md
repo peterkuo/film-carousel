@@ -79,3 +79,5 @@ node tools/preview.mjs
 - 上傳原圖最長邊等比縮放至 `<= 2200px`（像素上限 4.8 MP），單批最多 12 張避免行動端 Canvas OOM。
 - 自動 EXIF 解析支援標準 JPEG（`APP1 Exif`），PNG/WebP/HEIC 仍可完整套用相框並手動填寫參數與日期。
 - 下一步：由協調者統一同步 `webApps` 公開清單至 `v003`；待使用者完成實體手機（iOS Safari / Android Chrome）實測後移除 `Beta` 標記轉正。
+
+- 2026-12-27 (v005): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
